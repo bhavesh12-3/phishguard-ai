@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e1c31">
+<title>PhishGuard AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath fill='%230f866f' d='M20 1Q12 6 2 7V21Q3 34 20 43Q37 34 38 21V7Q28 6 20 1Z'/%3E%3Cpath d='M11 21L17 27L29 14' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f7fb;--navy:#0e1c31;--ink:#14243d;--muted:#526880;--line:#dce6f0;--teal:#00796d;--mint:#58edd0;--side:220px;--gap:32px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:1rem/1.5 "Segoe UI","Nirmala UI",Arial,sans-serif}
+:lang(hi),:lang(mr){font-family:"Nirmala UI","Noto Sans Devanagari","Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;padding:0;border:0;background:none;line-height:1.35}button,a{touch-action:manipulation}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3388ed;outline-offset:3px}
+[hidden]{display:none!important}a{color:var(--teal);text-underline-offset:3px}
+button:disabled{opacity:.55;cursor:default}h1,h2,h3,p{margin:0}h1,h2,h3,strong,b{font-weight:600}h1,h2,h3{line-height:1.32}h1{font-size:1.82rem;letter-spacing:-.015em}h2{font-size:1.2rem}h3{font-size:1.04rem}p{color:var(--muted)}svg{display:block;flex:none}
+.i{width:18px;height:18px;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.row,.split,.btn,.brand,.nav-link,.local,.lang,.links,.mark,.bar,.display,.status,.tokens,.mobile-top{display:flex;align-items:center;gap:9px}
+.split,.bar{justify-content:space-between}.btn{display:inline-flex;justify-content:center;font-size:.94rem;min-height:42px;border-radius:9px;background:var(--teal);color:white;font-weight:600;padding:9px 16px;text-decoration:none;transition:filter .15s,background .15s}
+.btn:hover{filter:brightness(1.08)}.btn.outline{background:#fff;color:var(--teal);border:1px solid var(--line)}
+.btn.outline:hover,.btn.soft:hover{background:#e9f7f5;filter:none}
+.btn.small{padding:7px 13px;min-height:36px;font-size:.89rem}.btn.soft{background:transparent;color:var(--teal);font-weight:500;border:0}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--navy);color:#cbd8e5;display:flex;flex-direction:column;z-index:5}
+.brand{padding:18px 18px 9px;color:white;font-size:1.24rem;font-weight:600;text-decoration:none;line-height:1;white-space:nowrap}
+.brand svg{width:32px;height:37px}.brand small{color:var(--mint);font-size:.76em}
+.sidebar nav{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2b485c var(--navy);padding:0 11px 12px}
+.group{font-size:.75rem;text-transform:uppercase;color:#9eb6d1;margin:12px 12px 6px;line-height:1.3}
+.nav-link{color:inherit;text-decoration:none;font-size:.89rem;line-height:1.32;border-radius:9px;padding:8px 11px;min-height:36px;margin-bottom:2px;gap:10px}
+.nav-link .i{width:17px;height:17px;color:#a3bad0}.nav-link[aria-current]{background:#1b3f50;color:#f4fffe;font-weight:600}.nav-link[aria-current] .i{color:var(--mint)}
+.nav-link:hover{background:#244055;color:white}.local{margin:0 18px;padding:13px 3px 15px;border-top:1px solid #293a50;font-size:.79rem}
+.local .i{width:15px;color:var(--mint)}.local span{margin-left:auto;color:#99b3cc}
+.shell{margin-left:var(--side)}main{max-width:1244px;margin:auto;padding:26px var(--gap) 30px}
+.bar{margin-bottom:21px;flex-wrap:wrap}.tools{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.display{gap:7px;font-size:.84rem;color:var(--muted)}
+.lang{background:white;border:1px solid #d5e2ea;border-radius:10px;gap:2px;padding:3px;max-width:100%}
+.lang>.i{color:var(--teal);margin:0 5px}.lang button{font-size:.88rem;padding:5px 11px;color:#405972;border-radius:7px;font-weight:500;min-height:30px;white-space:nowrap}
+.lang button:hover{background:#ecf6f6}.lang button[aria-pressed=true]{color:white;background:var(--teal)}
+.hero{border-radius:17px;color:white;background:linear-gradient(105deg,#142b49 5%,#0b515c);position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:224px;padding:24px 28px}
+.radar{position:absolute;right:0;top:50%;transform:translateY(-50%);height:100%;min-height:224px;width:42%;overflow:visible;z-index:-1}
+.hero-copy{width:67%;max-width:650px}
+.status{border-radius:22px;width:fit-content;padding:5px 11px;gap:8px;font-size:.75rem;background:#acccd822;color:#e0f0fc;line-height:1.38;font-weight:500}
+.status:before{content:'';width:7px;height:7px;border-radius:100%;background:#b5cddc}
+.hero h2{margin:10px 0 3px;font-size:1.82rem;letter-spacing:-.015em}.hero p{font-size:.94rem;color:#d3e6ef}
+.hero .links{margin-top:21px;gap:12px}.links{flex-wrap:wrap}.start{background:var(--mint);color:#083b40}.demo{background:#2b495e}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:18px 0}
+.card,.stat,.strip,.box{background:#fff;border:1px solid var(--line);border-radius:14px}
+.stat{display:flex;align-items:center;gap:13px;padding:17px 18px;min-height:89px}
+.mark{width:45px;height:45px;flex:none;border-radius:12px;justify-content:center;color:#00887c;background:#e0f6f2}.mark .i{width:23px;height:23px}
+.stat:nth-child(2) .mark{color:#dc5c46;background:#fff0ec}.stat:nth-child(3) .mark{color:#6154c9;background:#edeeff}
+.stat span{color:var(--muted);font-weight:500;display:block;font-size:.86rem}.stat b{display:block;font-size:1.55rem;line-height:1.28;margin-top:1px}
+.strip{background:#e6f6f4;border-color:#cbe9e5;border-radius:12px;padding:15px;gap:15px;margin-bottom:16px}
+.strip p{font-size:.86rem;margin-top:3px}.strip .btn{flex:none}
+.card{padding:20px}.recent{padding:15px 21px 12px}.recent .split{border-bottom:1px solid var(--line);padding-bottom:12px}
+.empty{padding:25px 0 20px;text-align:center}.empty .mark{margin:0 auto 10px;width:50px;height:50px;border-radius:50%}.empty .i{width:27px;height:27px}.empty p{font-size:.86rem;margin-top:4px}
+.note{color:var(--muted);gap:7px;font-size:.8rem;margin:15px 1px 0}.note .i{width:15px;height:15px}
+.mobile-top,.close-menu,.scrim{display:none}
+.stack{display:grid;gap:16px;min-width:0}.stack>*{min-width:0}.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.section-head{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.section-head p,.card h2+p,.box h3+p,.card h3+p{margin-top:6px}
+.box{padding:16px;border-radius:11px;min-width:0}.hint{background:#edf8f6;border:1px solid #c9eae4;border-radius:12px;padding:16px;color:#12574f}.hint p{color:#245952}
+.warning{border:1px solid #f4d280;background:#fffae9;color:#9d4400;border-radius:15px;padding:18px 20px}
+.warning p{color:#8d360d;margin-top:12px;line-height:1.68}.warning .split{flex-wrap:wrap}.warning .lang{border-color:#efd288}.warning .lang button[aria-pressed=true]{background:#a74509}
+.chip{background:#e2f6f2;padding:5px 10px;border-radius:7px;color:var(--teal);font-size:.87rem;font-weight:600;display:inline-block;line-height:1.45}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs .btn:not([aria-pressed=true]){color:var(--ink);border:1px solid var(--line);background:white}
+.practice{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}.practice>*{min-width:0}
+.message{line-height:2.1;overflow-wrap:anywhere}.clue{display:inline;color:#873d15;background:#fff1df;border-bottom:2px dashed #df874e;padding:2px 4px;border-radius:4px;text-align:left;overflow-wrap:anywhere;max-width:100%}.clue[aria-pressed=true]{background:#dff7f2;color:#125b53;border-color:#249684}
+.reasons>div,.records>div{padding:14px 0;border-bottom:1px solid var(--line)}.reasons>div:last-child,.records>div:last-child{border-bottom:0}.reasons p,.mini{font-size:.92rem}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:11px;align-items:center;line-height:1.4}
+summary::-webkit-details-marker{display:none}summary .i{color:var(--teal)}summary .i:last-child{margin-left:auto}
+details[open] summary .i:last-child{transform:rotate(45deg)}details p{padding:11px 4px 1px 29px}
+details+details{padding-top:15px;margin-top:15px;border-top:1px solid var(--line)}
+.meter{display:flex;align-items:center;gap:6px}.meter span{flex:1;height:6px;background:#e0e8f0;border-radius:5px}.meter span.on{background:#118e80}
+.answer{display:flex;width:100%;padding:13px 15px;align-items:center;text-align:left;gap:14px;border-radius:10px;border:1px solid var(--line);line-height:1.5}
+.answer:not(:disabled):hover{border-color:var(--teal);background:#f0f9f9}.answer:disabled{opacity:1}.answer.good{background:#dcf9ef;color:#025f53}.answer.bad{background:#fff0ec;color:#a2352d}
+dialog{padding:25px;color:var(--ink);width:min(510px,92%);border:0;border-radius:18px;box-shadow:0 18px 80px #03203226}dialog::backdrop{background:#091a2ec2}body:has(dialog[open]){overflow:hidden}
+.close{background:#eff4f9;border-radius:9px;padding:9px;align-self:start}.linklist{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;font-size:.9rem}.menu-btn{padding:10px;color:white}.menu-btn .i{width:23px;height:23px}
+:lang(hi) h1,:lang(mr) h1,:lang(hi) h2,:lang(mr) h2{line-height:1.4;letter-spacing:0}
+@media(min-width:1350px){:root{--side:242px;--gap:40px}.hero{min-height:250px;padding:30px}.nav-link{font-size:.96rem;min-height:41px}.sidebar nav{padding:1px 14px 12px}.stat{min-height:98px}.brand{padding:24px 23px 15px}.bar{margin-bottom:23px}.group{margin-top:15px}}
+@media(max-width:1060px){:root{--side:210px;--gap:22px}.tools{gap:11px}.stats{gap:10px}.stat{gap:11px;padding:13px}.hero{padding:22px}.hero-copy{width:70%}.practice{grid-template-columns:1fr}.lang button{padding-inline:8px}.display{font-size:.8rem}.hero .btn{padding-inline:13px}}
+@media(max-width:930px){.display{display:none}.hero-copy{width:74%}.stat{padding:11px;gap:8px}.mark{width:36px;height:36px}.mark .i{width:20px;height:20px}.hero .links{gap:8px}.radar{width:36%}}
+@media(max-width:820px){:root{--gap:20px}.shell{margin:0}.mobile-top{background:var(--navy);display:flex;justify-content:space-between;padding:6px 12px}.mobile-top .brand{padding:6px;font-size:1.13rem}.mobile-top .brand svg{height:33px}.sidebar{visibility:hidden;width:min(290px,87vw)}.menu-open .sidebar{visibility:visible}.menu-open .scrim{display:block;position:fixed;inset:0;background:#081d3085;z-index:4}.menu-open{overflow:hidden}.close-menu{display:block;margin-right:10px}.bar{margin-bottom:17px}main{padding-top:18px}.display{display:flex}.nav-link{min-height:41px}.hero h2,h1{font-size:1.65rem}}
+@media(max-width:680px){.display{display:none}.flow{grid-template-columns:1fr}.stat{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px}.stat b{font-size:1.32rem}.stat span{font-size:.83rem}.stat>div:nth-child(2){display:flex;flex-direction:column;justify-content:space-between;flex:1}.hero-copy{width:100%}.hero h2,.hero p{max-width:69%}.radar{width:32%;top:42%}.hero{min-height:0;padding:21px}.hero .links{margin-top:17px}.strip{flex-wrap:wrap;gap:12px}.recent{padding:14px 16px}.recent h2{font-size:1.08rem}.card{padding:17px}.btn.small{padding:8px 10px}.split{flex-wrap:wrap}.hero .btn{min-height:41px;font-size:.92rem}.tools{flex-shrink:1}.status{max-width:72%}.bar{gap:10px}h1{font-size:1.48rem}}
+@media(max-width:480px){:root{--gap:14px}.lang>.i{display:none}.lang button{font-size:.83rem;padding:5px 7px}.lang{padding:2px}.hero{padding:18px 16px}.hero h2{font-size:1.42rem}.hero p{font-size:.91rem}.hero .btn{gap:7px;font-size:.88rem;padding-inline:10px}.hero .btn .i{width:16px}.radar{top:38%;width:34%}.stats{gap:7px;margin:13px 0}.stat{padding:11px 9px;border-radius:12px}.stat b{font-size:1.18rem}.strip{padding:14px}.recent .btn{padding-inline:3px}.recent .split{gap:5px}.empty{padding:19px 0 12px}.warning{padding:15px}.row{gap:7px}.card{padding:15px}.empty .mark{height:44px;width:44px}.hero .links{display:grid;grid-template-columns:auto auto}.hero .btn{height:100%;padding-inline:8px}.hero .btn .i{width:15px}.tabs{gap:5px}.tabs .btn.small{padding-inline:8px}.local{font-size:.86rem}.note{align-items:flex-start}.note .i{margin-top:2px}}
+@media(max-width:360px){.hero .btn .i,.tabs .btn .i{display:none}.hero .btn{font-size:.85rem}.lang button{font-size:.8rem}.stat span{font-size:.79rem}}
+</style></head>
+<body>
+<header class="mobile-top"></header>
+<button class="scrim" data-do="closeNav" tabindex="-1" aria-hidden="true"></button>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="shell"><main id="main"></main></div>
+<dialog id="popup"></dialog>
+<script>
+const paths={"chart":"M3 3 V21 H22 M8 17 V12 M13 17 V5 M18 17 V9","book":"M12 6 Q8 3 2 5 V19 Q8 17 12 20 Q16 17 22 19 V5 Q16 3 12 6 V20","flow":"M4 6 A2.5 2.5 0 1 0 9 6 A2.5 2.5 0 1 0 4 6 M9 6 H17 Q23 6 21 12 Q20 15 17 15 H5 M9 11 L5 15 L9 19","tiles":"M12 2 L22 7 L12 12 L2 7 Z M2 12 L12 17 L22 12 M2 17 L12 22 L22 17","quiz":"M9 4 H4 V22 H20 V4 H15 M9 2 H15 V6 H9 Z M8 14 L11 17 L16 11","flag":"M5 22 V3 Q10 1 14 4 Q17 6 21 4 V14 Q17 16 14 14 Q10 11 5 13","save":"M12 2 V15 M7 10 L12 15 L17 10 M3 15 V21 H21 V15","extract":"M4 3 H14 L19 8 V11 M14 3 V8 H19 M4 3 V21 H10 M8 8 H10 M8 12 H11 M13 16 A4 4 0 1 0 21 16 A4 4 0 1 0 13 16 M20 19 L23 22","link":"M9 8 L6 8 A5 5 0 1 0 6 18 L10 18 M14 8 H18 A5 5 0 0 1 18 18 H15 M7 13 H17","sms":"M3 4 H21 V17 H10 L5 21 V17 H3 Z M7 9 H17 M7 13 H13","mail":"M2 5 H22 V19 H2 Z M3 6 L12 13 L21 6","phone":"M5 3 H9 L11 8 L8 10 Q10 14 14 16 L16 13 L21 15 V19 Q20 22 15 20 Q5 16 3 7 Q2 4 5 3 Z","qr":"M3 3 H10 V10 H3 Z M14 3 H21 V10 H14 Z M3 14 H10 V21 H3 Z M14 14 H17 V17 H21 V21 M14 20 H16 M21 14 H21.2","apk":"M4 9 L12 4 L20 9 V18 L12 22 L4 18 Z M4 9 L12 13 L20 9 M12 13 V22 M8 6 L16 11","home":"M3 3 H10 V10 H3 Z M14 3 H21 V10 H14 Z M3 14 H10 V21 H3 Z M14 14 H21 V21 H14 Z","scan":"M3 9 V5 Q3 3 5 3 H9 M15 3 H19 Q21 3 21 5 V9 M21 15 V19 Q21 21 19 21 H15 M9 21 H5 Q3 21 3 19 V15 M2 12 H22 M8 8 H16 M8 16 H13","history":"M3 11 A9 9 0 1 1 6 19 M3 5 V11 H9 M12 7 V12 L15.5 14","settings":"M10 2 H14 L15 5 L17 6 L20 5 L22 9 L20 11 V13 L22 15 L20 19 L17 18 L15 19 L14 22 H10 L9 19 L7 18 L4 19 L2 15 L4 13 V11 L2 9 L4 5 L7 6 L9 5 Z M8.5 12 A3.5 3.5 0 1 0 15.5 12 A3.5 3.5 0 1 0 8.5 12","lock":"M5 10 H19 V21 H5 Z M8 10 V7 A4 4 0 0 1 16 7 V10 M12 14 V17","play":"M6 3 L21 12 L6 21 Z","pause":"M6 4 H9 V20 H6 Z M15 4 H18 V20 H15 Z","stop":"M5 5 H19 V19 H5 Z","display":"M4 3 H20 Q22 3 22 5 V15 Q22 17 20 17 H4 Q2 17 2 15 V5 Q2 3 4 3 Z M12 17 V21 M7 21 H17","shield":"M12 2 L21 5 V11 Q21 18 12 22 Q3 18 3 11 V5 Z M8 11.5 L11 14.5 L16.5 9","warning":"M12 2 L22 20 H2 Z M12 9 V13 M12 16 V16.5","clock":"M2.5 12 A9.5 9.5 0 1 0 21.5 12 A9.5 9.5 0 1 0 2.5 12 M12 6 V12 L16 14","arrow":"M4 12 H20 M14 6 L20 12 L14 18","back":"M20 12 H4 M10 6 L4 12 L10 18","demo":"M2 4 H22 V18 H2 Z M10 8 L15 11 L10 14 Z M8 21 H16","file":"M4 2 H14 L20 8 V22 H4 Z M14 2 V8 H20 M8 13 H16 M8 17 H14","photo":"M3 3 H21 V21 H3 Z M3 18 L9 12 L13 16 L16 13 L21 18 M13 8 A1.5 1.5 0 1 0 16 8 A1.5 1.5 0 1 0 13 8","trash":"M3 6 H21 M9 6 V3 H15 V6 M6 6 L7 21 H17 L18 6 M10 10 V17 M14 10 V17","check":"M4 12 L10 18 L20 6","close":"M6 6 L18 18 M18 6 L6 18","dot":"M5 12 A7 7 0 1 1 19 12 A7 7 0 1 1 5 12 M10 12 A2 2 0 1 1 14 12 A2 2 0 1 1 10 12","pulse":"M2 12 H7 L10 4 L14 20 L17 12 H22","info":"M3 12 A9 9 0 1 1 21 12 A9 9 0 1 1 3 12 M12 11 V16 M12 7 V7.4","bars":"M3 5H21 M3 12H21 M3 19H21","lang":"M2 5H14 M8 2V5 M12 5Q11 12 4 16 M5 8Q7 12 11 14 M12 22L17 10L22 22 M14 18H20","bank":"M2 8L12 2L22 8V9H2Z M5 12V18 M10 12V18 M14 12V18 M19 12V18 M2 21H22","plus":"M12 5V19 M5 12H19"};
+const $=s=>document.querySelector(s);
+const languages=['en','hi','mr'], names=['English','हिंदी','मराठी'];
+const localeKey='PhishGuard.preferredLanguage';
+function preferred(list){
+ for(const code of list){const short=code.toLowerCase().split(/[-_]/)[0];if(languages.includes(short))return short}
+ return 'en';
+}
+function saved(){try{return localStorage.getItem(localeKey)}catch{return null}}
+let manual=languages.includes(saved())?saved():null;
+let lang=manual||preferred(navigator.languages||[navigator.language]);
+function t(s){const a=s.split('|');return a[languages.indexOf(lang)]||a[0]}
+function icon(key){return '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[key]+'"/></svg>'}
+function shield(id){return '<svg aria-hidden="true" viewBox="-64 -70 128 144"><defs><linearGradient id="a'+id+'" x2=".45" y2="1"><stop stop-color="#85ffe2"/><stop offset="1" stop-color="#02bfaf"/></linearGradient><linearGradient id="b'+id+'" x2=".45" y2="1"><stop stop-color="#174c60"/><stop offset="1" stop-color="#09223a"/></linearGradient></defs><path id="shield'+id+'" d="M0 -64C18 -51 35 -48 54 -44L54 -4C54 29 32 53 0 67C-32 53 -54 29 -54 -4L-54 -44C-35 -48 -18 -51 0 -64Z" fill="url(#a'+id+')" stroke="#bcfff5" stroke-width="1.4"/><use href="#shield'+id+'" transform="scale(.9)" fill="url(#b'+id+')"/><path d="M0 -64C18 -51 35 -48 54 -44L54 -4C54 29 32 53 0 67C-32 53 -54 29 -54 -4L-54 -44C-35 -48 -18 -51 0 -64Z" fill="url(#b'+id+')" stroke="#146b73" stroke-width="2" transform="scale(.9)"/><path d="M0 -55L0 56C28 43 45 21 45 -5L45 -37Q18 -42 0 -55Z" fill="#57e5d6" opacity=".19"/><path d="M-23 0L-6 17L25 -17" fill="none" stroke="#7affdf" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(id==='hero'?9:14)+'"/></svg>'}
+function logo(id){return '<a class="brand" href="#overview">'+shield(id)+'<span>PhishGuard <small>AI</small></span></a>'}
+function radar(){
+ const marks=Array.from({length:90},(_,i)=>'<path transform="rotate('+i*4+')" d="M96 0H'+(i%5?99:102)+'" stroke="#66efda" opacity="'+(i%5?.32:.65)+'"/>').join('');
+ const dots=[[-105,-84],[105,-84],[128,-41],[-102,21],[67,76],[-55,84]].map(([x,y])=>'<g transform="translate('+x+' '+y+')"><circle r="7" fill="#52ffdb" opacity=".2"/><circle r="3" fill="#72ffe1"/></g>').join('');
+ return '<svg class="radar" viewBox="-148 -112 296 224" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><radialGradient id="halo"><stop stop-color="#33f2c6" stop-opacity=".4"/><stop offset="1" stop-color="#00ada7" stop-opacity="0"/></radialGradient><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".85" fill="#57dfdc" opacity=".26"/></pattern></defs><g transform="translate(10 0)"><ellipse rx="195" ry="170" fill="url(#halo)"/><path d="M-230 -132H194V132H-230Z M0 -70A70 70 0 1 1 0 70A70 70 0 1 1 0 -70Z" fill="url(#dots)" fill-rule="evenodd"/><g fill="none" stroke="#4ae1d5" opacity=".25">'+[79,103,134,172].map(r=>'<circle r="'+r+'"/>').join('')+'</g>'+marks+dots+'<path d="M-75 24A79 79 0 0 1 -15 -77 M76 -21A79 79 0 0 1 21 76" fill="none" stroke="#54f5d3" opacity=".62" stroke-width="1.8"/>'+shield('hero').replace('<svg ','<svg x="-64" y="-70" width="128" height="144" ')+'</g></svg>'
+}
+const pages=[
+ ['overview','home','Overview|अवलोकन|आढावा'],
+ ['quick','scan','Quick scan|त्वरित स्कैन|झटपट स्कॅन'],
+ ['extract','extract','Extract & scan|जानकारी निकालें और जाँचें|तपशील काढा आणि तपासा'],
+ ['history','history','Threat history|खतरों का इतिहास|धोक्यांचा इतिहास'],
+ ['analytics','chart','Threat analytics|खतरों का विश्लेषण|धोक्यांचे विश्लेषण'],
+ ['learn','book','Awareness center|जागरूकता केंद्र|जागरूकता केंद्र'],
+ ['how','flow','How phishing works|फ़िशिंग कैसे होती है|फिशिंग कसे होते'],
+ ['types','tiles','Phishing types|फ़िशिंग के प्रकार|फिशिंगचे प्रकार'],
+ ['prevent','shield','Prevention guide|बचाव के उपाय|प्रतिबंधक उपाय'],
+ ['quiz','quiz','Awareness quiz|जागरूकता प्रश्नोत्तरी|जागरूकता प्रश्नमंजुषा'],
+ ['help','flag','Report cybercrime|साइबर अपराध की शिकायत|सायबर गुन्ह्याची तक्रार'],
+ ['settings','settings','Settings|सेटिंग्स|सेटिंग्ज'],
+ ['about','info','About the project|परियोजना के बारे में|प्रकल्पाविषयी']
+];
+const groups={0:'Workspace|कार्यक्षेत्र|कार्यक्षेत्र',5:'Awareness|जागरूकता|जनजागृती',10:'Support|सहायता|मदत'};
+const languageLabel='Language|भाषा|भाषा', demoLabel='Run demo|डेमो चलाएँ|डेमो पाहा', menuLabel='Menu|मेन्यू|मेनू', closeLabel='Close|बंद करें|बंद करा';
+const onDevice='Local processing|स्थानीय प्रोसेसिंग|स्थानिक प्रक्रिया';
+const label=id=>t(pages.find(x=>x[0]===id)[2]);
+function languageBar(){return '<div class="lang" role="group" aria-label="'+t(languageLabel)+'">'+icon('lang')+names.map((n,i)=>'<button lang="'+languages[i]+'" data-lang="'+languages[i]+'" aria-pressed="'+(lang===languages[i])+'">'+n+'</button>').join('')+'</div>'}
+const btn=(action,key,title,cls='')=>'<button class="btn '+cls+'" data-do="'+action+'">'+(key?icon(key):'')+t(title)+'</button>';
+const link=(id,key,title,cls='outline')=>'<a href="#'+id+'" class="btn '+cls+'">'+(key?icon(key):'')+(title?t(title):label(id))+'</a>';
+const pane=(title,body,cls='card')=>'<section class="'+cls+'"><h2>'+t(title)+'</h2><p>'+t(body)+'</p></section>';
+const title=(k,txt)=>'<h2 class="row">'+icon(k)+t(txt)+'</h2>';
+const notes=s=>'<div class="note row">'+icon('info')+'<span>'+t(s)+'</span></div>';
+function route(){return pages.find(p=>p[0]===location.hash.slice(1))?.[0]||'overview'}
+function sidebar(id){
+ $('.mobile-top').innerHTML=logo('mob')+'<button class="menu-btn" type="button" data-do="openNav" aria-controls="sidebar" aria-expanded="false" aria-label="'+t(menuLabel)+'">'+icon('bars')+'</button>';
+ $('#sidebar').innerHTML='<div class="split">'+logo('side')+'<button type="button" class="menu-btn close-menu" data-do="closeNav" aria-label="'+t(closeLabel)+'">'+icon('close')+'</button></div><nav aria-label="'+t(menuLabel)+'">'+pages.map(([p,k,title],n)=>
+ (groups[n]?'<div class="group">'+t(groups[n])+'</div>':'')+'<a class="nav-link" href="#'+p+'"'+(id===p?' aria-current="page"':'')+'>'+icon(k)+t(title)+'</a>').join('')+'</nav><div class="local">'+icon('lock')+t(onDevice)+'<span>v2.0</span></div>';
+}
+const emptyHead='No alerts recorded|कोई चेतावनी दर्ज नहीं हुई|कोणतीही सूचना नोंदवलेली नाही';
+const emptyText='Alerts from screen monitoring and quick scans will appear here.|स्क्रीन निगरानी और त्वरित स्कैन की चेतावनियाँ यहाँ दिखेंगी।|स्क्रीन निरीक्षण आणि झटपट स्कॅनच्या सूचना येथे दिसतील.';
+function empty(text=emptyText){return '<div class="empty"><div class="mark">'+icon('shield')+'</div><h3>'+t(emptyHead)+'</h3><p>'+t(text)+'</p></div>'}
+function stats(){return '<div class="stats">'+[['scan','Screens scanned|स्कैन की गई स्क्रीन|स्कॅन केलेल्या स्क्रीन','0'],['warning','Threat alerts|खतरे की चेतावनियाँ|धोक्याच्या सूचना','0'],['clock','Scan interval|स्कैन का अंतराल|स्कॅनमधील अंतर',t('3 sec|3 सेकंड|3 सेकंद')]].map(([k,s,v])=>'<div class="stat"><div class="mark">'+icon(k)+'</div><div><span>'+t(s)+'</span><b>'+v+'</b></div></div>').join('')+'</div>'}
+const previewMsg='This webpage previews the desktop dashboard. Screen monitoring and scanning are available in the PhishGuard AI Windows app. This page cannot see your screen or your scan history.|यह वेबपेज डेस्कटॉप डैशबोर्ड का पूर्वावलोकन है। स्क्रीन निगरानी और स्कैन के लिए PhishGuard AI का Windows ऐप खोलें। यह पेज आपकी स्क्रीन या पिछले स्कैन नहीं देख सकता।|हे वेबपृष्ठ डेस्कटॉप डॅशबोर्डची झलक दाखवते. स्क्रीन निरीक्षण आणि स्कॅनसाठी PhishGuard AI चे Windows ॲप उघडा. या पृष्ठाला तुमची स्क्रीन किंवा स्कॅनचा इतिहास दिसत नाही.';
+function overview(){
+ return '<section class="hero">'+radar()+'<div class="hero-copy"><div class="status">'+t('MONITORING OFF|निगरानी बंद है|निरीक्षण बंद आहे')+'</div><h2>'+t('Ready to monitor|निगरानी के लिए तैयार|निरीक्षणासाठी सज्ज')+'</h2><p>'+t('Check visible text and QR codes for phishing.|स्क्रीन पर दिख रहे टेक्स्ट और QR कोड में फ़िशिंग की जाँच करें।|स्क्रीनवरील मजकूर आणि QR कोडमध्ये फिशिंगची चिन्हे तपासा.')+'</p><div class="links">'+btn('monitor','play','Start monitoring|निगरानी शुरू करें|निरीक्षण सुरू करा','start')+btn('demo','demo',demoLabel,'demo')+'</div></div></section>'+stats()+
+ '<section class="split strip"><div><h3>'+t('Can you spot a phishing attempt?|क्या आप फ़िशिंग का प्रयास पहचान सकते हैं?|तुम्ही फिशिंगचा प्रयत्न ओळखू शकता का?')+'</h3><p>'+t('Compare messages or practise with eight short scenarios.|संदेशों की तुलना करें या आठ छोटे उदाहरणों से अभ्यास करें।|संदेशांची तुलना करा किंवा आठ छोट्या प्रसंगांतून सराव करा.')+'</p></div>'+link('learn','book','Start learning|सीखना शुरू करें|शिकायला सुरुवात करा','small outline')+'</section>'+
+ '<section class="card recent"><div class="split"><h2>'+t('Recent alerts|हाल की चेतावनियाँ|अलीकडील सूचना')+'</h2>'+link('history','history','View history|इतिहास देखें|इतिहास पाहा','soft small')+'</div>'+empty()+'</section>'+
+ notes('A scan can miss threats. Verify unexpected requests.|स्कैन में खतरे छूट सकते हैं। अनचाहे अनुरोधों की पुष्टि करें।|स्कॅनमध्ये काही धोके सुटू शकतात. अनपेक्षित विनंत्यांची खात्री करा.')
+}
+function warning(){return '<section class="warning"><div class="split">'+title('lang','Citizen warning preview|नागरिकों के लिए चेतावनी|नागरिकांसाठी इशारा')+languageBar()+'</div><p>'+t('Urgent warning! Police, CBI and other government agencies do not place people under “digital arrest” or demand money over video calls. End the call and report it on 1930 in India.|तुरंत ध्यान दें! पुलिस, CBI या कोई सरकारी एजेंसी वीडियो कॉल पर किसी को ‘डिजिटल अरेस्ट’ नहीं करती और पैसे नहीं माँगती। तुरंत कॉल काटें और भारत में 1930 पर शिकायत करें।|तातडीचा इशारा! पोलीस, CBI किंवा कोणतीही सरकारी यंत्रणा व्हिडिओ कॉलवर ‘डिजिटल अरेस्ट’ करत नाही किंवा पैसे मागत नाही. ताबडतोब कॉल बंद करा आणि भारतात 1930 वर तक्रार करा.')+'</p></section>'}
+
+const cases=[
+ ['mail','Email|ईमेल|ईमेल','Account notice|खाते की सूचना|खात्याबद्दल सूचना',
+ '[support@card-notice.example] says your card will be locked in [15 minutes]. [Reply with your one-time code] to keep it active.|[support@card-notice.example] के अनुसार आपका कार्ड [15 मिनट] में बंद हो जाएगा। इसे चालू रखने के लिए [जवाब में अपना OTP भेजें]।|[support@card-notice.example] कडून संदेश आला आहे की तुमचे कार्ड [15 मिनिटांत] बंद होईल. ते सुरू ठेवण्यासाठी [उत्तरात तुमचा OTP पाठवा].',
+ ['Sender address|भेजने वाले का पता|पाठवणाऱ्याचा पत्ता','A display name can be copied. Check in your bank’s own app.|नाम की नकल हो सकती है। अपने बैंक के ऐप में जाँचें।|नावाची नक्कल करता येते. बँकेच्या अधिकृत ॲपमध्ये तपासा.'],
+ ['Time pressure|समय का दबाव|वेळेचा दबाव','A short deadline can make you skip verification.|जल्दी में आप जाँच करना भूल सकते हैं।|घाईत पडताळणी राहून जाऊ शकते.'],
+ ['Private code|गोपनीय कोड|गुप्त कोड','Never send an OTP in a reply.|जवाब में कभी भी OTP न भेजें।|उत्तरात कधीही OTP पाठवू नका.']],
+ ['sms','SMS|एसएमएस|एसएमएस','Delivery notice|डिलीवरी की सूचना|पार्सलबद्दल सूचना',
+ 'You have [an unexpected parcel]. Pay a [₹18 delivery fee] today at [parcel-check.example].|आपके नाम [एक अनजान पार्सल] है। आज [₹18 का डिलीवरी शुल्क] यहाँ भरें [parcel-check.example]।|तुमच्या नावावर [न मागवलेले पार्सल] आहे. आजच [₹18 वितरण शुल्क] येथे भरा [parcel-check.example].',
+ ['Unexpected delivery|अनजान पार्सल|अनपेक्षित पार्सल','Check your order history in the shopping app.|शॉपिंग ऐप में अपने ऑर्डर देखें।|खरेदीच्या ॲपमधील ऑर्डर तपासा.'],
+ ['Unusual fee|अनजान शुल्क|अनपेक्षित शुल्क','A small fee may be an excuse to collect card details.|थोड़े से शुल्क के बहाने कार्ड की जानकारी माँगी जा सकती है।|थोडेसे शुल्क मागून कार्डचे तपशील घेतले जाऊ शकतात.'],
+ ['Unfamiliar address|अपरिचित पता|अनोळखी पत्ता','Check the shipment through the official courier app.|कूरियर के आधिकारिक ऐप में पार्सल जाँचें।|कुरिअरच्या अधिकृत ॲपमध्ये पार्सल तपासा.']],
+ ['qr','QR code|QR कोड|QR कोड','Cashback offer|कैशबैक का ऑफ़र|कॅशबॅकची ऑफर',
+ 'The offer says [receive ₹500]. The QR preview says [Pay ₹500] and asks you to [enter your UPI PIN].|ऑफ़र में लिखा है [₹500 पाएँ]। QR स्क्रीन पर दिखता है [₹500 का भुगतान करें] और [अपना UPI पिन डालें]।|ऑफरमध्ये लिहिले आहे [₹500 मिळवा]. QR स्क्रीनवर [₹500 भरा] आणि [तुमचा UPI पिन टाका] असे दिसते.',
+ ['Unexpected reward|अचानक मिला इनाम|अचानक मिळालेले बक्षीस','Check the offer through the original service.|मूल सेवा के ऐप में ऑफ़र की पुष्टि करें।|मूळ सेवेच्या ॲपमध्ये ऑफर तपासा.'],
+ ['Payment direction|लेनदेन की दिशा|व्यवहाराची दिशा','The screen asks you to send money. Cancel the request.|यह पैसे भेजने का अनुरोध है। इसे रद्द करें।|ही पैसे पाठवण्याची विनंती आहे. ती रद्द करा.'],
+ ['UPI PIN|UPI पिन|UPI पिन','Receiving money does not require a UPI PIN.|पैसे पाने के लिए UPI पिन की ज़रूरत नहीं होती।|पैसे मिळवण्यासाठी UPI पिनची गरज नसते.']]
+];
+let mode=0;
+const found=cases.map(()=>new Set());
+function practice(id){
+ const [ic,name,heading,body,...details]=cases[mode];let i=0;
+ const chosen=found[mode];
+ const message=t(body).replace(/\[([^\]]+)\]/g,(_,val)=>'<button class="clue" aria-pressed="'+chosen.has(i)+'" data-do="clue:'+i+++'">'+val+'</button>');
+ const count=chosen.size+' / 3';
+ const prompt='Select each highlighted detail to see the warning signs.|चेतावनी के संकेत समझने के लिए हर रंगीन हिस्से को चुनें।|धोक्याची चिन्हे समजून घेण्यासाठी ठळक केलेला प्रत्येक भाग निवडा.';
+ return (id==='learn'?pane('What is phishing?|फ़िशिंग क्या है?|फिशिंग म्हणजे काय?','Someone pretends to be a trusted person or service to get you to share a secret, open a file or send money.|कोई भरोसेमंद व्यक्ति या संस्था बनकर आपसे गोपनीय जानकारी माँगता है, फ़ाइल खुलवाता है या पैसे भेजने को कहता है।|विश्वासू व्यक्ती किंवा संस्थेचे सोंग घेऊन तुमच्याकडून गुप्त माहिती घेणे, फाइल उघडायला लावणे किंवा पैसे मागणे म्हणजे फिशिंग.'):
+ pane('Practice with samples|उदाहरणों के साथ अभ्यास करें|उदाहरणांवर सराव करा',previewMsg,'hint'))+
+ '<div class="split"><div class="tabs">'+cases.map(([k,n],j)=>'<button data-do="mode:'+j+'" class="btn small" aria-pressed="'+(mode===j)+'">'+icon(k)+t(n)+'</button>').join('')+'</div><span class="chip">'+t('Fictional example|काल्पनिक उदाहरण|काल्पनिक उदाहरण')+'</span></div><p>'+t(prompt)+'</p>'+
+ '<div class="practice"><section class="card stack">'+title(ic,heading)+'<p class="message">'+message+'</p></section><section class="card"><div class="split"><h2>'+t('Warning signs|चेतावनी के संकेत|धोक्याची चिन्हे')+'</h2><span class="chip">'+count+'</span></div><div aria-live="polite" class="reasons">'+details.map(([key,txt],j)=>'<div><b class="row">'+icon(chosen.has(j)?'check':'scan')+t(key)+'</b>'+(chosen.has(j)?'<p>'+t(txt)+'</p>':'')+'</div>').join('')+'</div><div class="links">'+btn('reveal','check','Reveal all|सभी देखें|सर्व दाखवा','small')+btn('reset','history','Reset|फिर से शुरू करें|पुन्हा सुरू करा','small outline')+'</div></section></div>'+
+ '<div class="links">'+link('how','flow')+link('quiz','quiz')+'</div>'+warning()
+}
+const prevent=[
+ ['phone','Verify the sender|भेजने वाले की पुष्टि करें|पाठवणाऱ्याची खात्री करा','Use a phone number you already know. If a friend requests money, call them on their saved number.|पहले से परिचित नंबर पर कॉल करें। अगर कोई दोस्त पैसे माँगे तो उसके सेव किए हुए नंबर पर बात करें।|आधीपासून माहीत असलेल्या क्रमांकावर फोन करा. मित्राने पैसे मागितले तर त्याच्या जतन केलेल्या क्रमांकावर संपर्क करा.'],
+ ['link','Check links and QR codes|लिंक और QR कोड जाँचें|लिंक आणि QR कोड तपासा','Check the address in the preview. If it looks unfamiliar, close it and open your usual app directly.|पूर्वावलोकन में पता जाँचें। अनजान पता दिखे तो उसे बंद करें और अपना नियमित ऐप खोलें।|पूर्वावलोकनात पत्ता तपासा. अनोळखी पत्ता दिसल्यास तो बंद करून नेहमीचे ॲप उघडा.'],
+ ['lock','Protect passwords and codes|पासवर्ड और कोड सुरक्षित रखें|पासवर्ड आणि कोड सुरक्षित ठेवा','Use a unique password for each account. Enable multi-factor authentication. Keep one-time codes private.|हर खाते के लिए अलग पासवर्ड रखें। बहु-चरणीय प्रमाणीकरण चालू करें। OTP किसी से साझा न करें।|प्रत्येक खात्यासाठी वेगळा पासवर्ड वापरा. बहुस्तरीय प्रमाणीकरण सुरू करा. OTP कोणालाही देऊ नका.'],
+ ['pulse','Verify the payee|प्राप्तकर्ता की पुष्टि करें|पैसे घेणाऱ्याची खात्री करा','Check who will receive the money and how much. You never need a UPI PIN to receive money.|राशि और प्राप्तकर्ता का नाम जाँचें। पैसे पाने के लिए UPI पिन डालने की ज़रूरत नहीं है।|रक्कम आणि पैसे घेणाऱ्याचे नाव तपासा. पैसे मिळवण्यासाठी UPI पिन टाकावा लागत नाही.'],
+ ['file','Leave unexpected files closed|अनजान फ़ाइलें न खोलें|अनपेक्षित फाइल उघडू नका','Confirm the file separately with the sender. Decline unsolicited remote access requests and keep security software updated.|फ़ाइल की पुष्टि अलग माध्यम से करें। अनजान लोगों को डिवाइस का नियंत्रण न दें और सुरक्षा सॉफ़्टवेयर अपडेट रखें।|पाठवणाऱ्याशी वेगळ्या मार्गाने संपर्क करून फाइलची खात्री करा. अनोळखी व्यक्तीला डिव्हाइसचे नियंत्रण देऊ नका. सुरक्षा सॉफ्टवेअर अद्ययावत ठेवा.']
+];
+const recovery=[
+ ['link','I opened a suspicious link|मैंने संदिग्ध लिंक खोला|मी संशयास्पद लिंक उघडली','Close the page. Do not enter details. Leave any downloads closed and run an updated security scan.|पेज बंद करें और जानकारी न भरें। डाउनलोड की गई फ़ाइल न खोलें। अपडेटेड सुरक्षा सॉफ़्टवेयर से स्कैन करें।|पृष्ठ बंद करा. माहिती भरू नका. डाउनलोड केलेली फाइल उघडू नका. अद्ययावत सुरक्षा सॉफ्टवेअरने स्कॅन करा.'],
+ ['lock','I shared a password or code|मैंने पासवर्ड या कोड बताया|मी पासवर्ड किंवा कोड सांगितला','Use a trusted device to change the password wherever you reused it. Sign out unfamiliar sessions. Contact your bank immediately for banking codes.|भरोसेमंद डिवाइस से पासवर्ड जहाँ भी इस्तेमाल किया है वहाँ बदलें। अनजान सत्र बंद करें। बैंक का कोड साझा किया हो तो बैंक से तुरंत संपर्क करें।|विश्वसनीय डिव्हाइसवरून तो पासवर्ड जिथे वापरला आहे तिथे बदला. अनोळखी सत्रे बंद करा. बँकेचा कोड सांगितला असल्यास बँकेशी त्वरित संपर्क करा.'],
+ ['pulse','I sent money or shared card details|मैंने पैसे भेजे या कार्ड की जानकारी दी|मी पैसे पाठवले किंवा कार्डचे तपशील दिले','Call your bank or payment provider immediately. Ask if they can stop the transfer and secure the account. Keep the transaction reference and messages.|तुरंत अपने बैंक या भुगतान सेवा को कॉल करें। लेनदेन रोकने और खाता सुरक्षित करने को कहें। लेनदेन क्रमांक और संदेश सँभालकर रखें।|बँकेला किंवा पेमेंट सेवेला ताबडतोब फोन करा. व्यवहार थांबवता येईल का ते विचारा आणि खाते सुरक्षित करा. व्यवहार क्रमांक व संदेश जपून ठेवा.'],
+ ['display','I gave someone device access|मैंने डिवाइस का नियंत्रण दिया|मी डिव्हाइसचे नियंत्रण दिले','End the remote session. Seek trusted technical help, scan the device and use a different trusted device to secure your accounts.|रिमोट सत्र बंद करें। भरोसेमंद तकनीकी मदद लें, डिवाइस स्कैन करें और दूसरे सुरक्षित डिवाइस से अपने खाते सुरक्षित करें।|रिमोट सत्र बंद करा. विश्वासार्ह तांत्रिक मदत घ्या, डिव्हाइस स्कॅन करा आणि दुसऱ्या सुरक्षित डिव्हाइसवरून तुमची खाती सुरक्षित करा.']
+];
+function accordion(items,first=false){
+ return '<section class="card">'+items.map(([k,h,b],i)=>'<details data-item="'+i+'"'+(first&&!i?' open':'')+'><summary>'+icon(k)+t(h)+icon('plus')+'</summary><p>'+t(b)+'</p></details>').join('')+'</section>'
+}
+function references(){return '<div class="linklist"><strong>'+t('Official guidance|आधिकारिक मार्गदर्शन|अधिकृत मार्गदर्शन')+'</strong>'+[
+ ['https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams','FTC'],
+ ['https://consumer.ftc.gov/articles/what-do-if-you-were-scammed','Recovery|खाता सुरक्षित करें|खाते सुरक्षित करा'],
+ ['https://www.npci.org.in/fraud-awareness','NPCI'],
+ ['https://www.pib.gov.in/PressReleasePage.aspx?PRID=2315581','CBI']
+ ].map(([url,label])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+t(label)+'</a>').join('')+'</div>'}
+function support(){return warning()+'<div class="card stack"><h2>'+t('Report financial cyber fraud in India|भारत में वित्तीय साइबर धोखाधड़ी की शिकायत करें|भारतात आर्थिक सायबर फसवणुकीची तक्रार करा')+'</h2><p>'+t(recovery[2][2])+'</p><div class="links"><a class="btn" href="tel:1930">'+icon('phone')+t('Call 1930|1930 पर कॉल करें|1930 वर कॉल करा')+'</a><a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://cybercrime.gov.in/">cybercrime.gov.in</a></div></div><h2>'+t('Already clicked or replied?|क्या आपने लिंक खोला या उत्तर दिया है?|लिंक उघडली किंवा उत्तर दिले आहे का?')+'</h2>'+accordion(recovery)+references()}
+
+const quiz=[
+ ['Your bank texts you about a blocked card. What should you do?|कार्ड बंद होने का संदेश आया है। आप क्या करेंगे?|कार्ड बंद झाल्याचा संदेश आला. तुम्ही काय कराल?',1,0,'Follow the link in the text|संदेश का लिंक खोलें|संदेशातील लिंक उघडेन','Open the bank app yourself|खुद बैंक का ऐप खोलें|स्वतः बँकेचे ॲप उघडेन','Reply with your PIN|पिन भेजें|पिन पाठवेन'],
+ ['A QR code for cashback says “Pay ₹500”. What is it?|कैशबैक के QR कोड पर “₹500 का भुगतान करें” दिखता है। इसका क्या मतलब है?|कॅशबॅकच्या QR कोडवर “₹500 भरा” असे दिसते. याचा अर्थ काय?',0,3,'An outgoing payment request|पैसे भेजने का अनुरोध|पैसे पाठवण्याची विनंती','An incoming reward|आपको मिलने वाला इनाम|मिळणारे बक्षीस','A balance check|बैलेंस की जाँच|शिल्लक तपासणी'],
+ ['A friend asks for your OTP. How should you respond?|एक दोस्त आपका OTP माँगता है। क्या करें?|मित्र तुमचा OTP मागतो. काय कराल?',2,2,'Send the full code|पूरा कोड भेजें|पूर्ण कोड पाठवेन','Send the last two digits|अंतिम दो अंक भेजें|शेवटचे दोन अंक पाठवेन','Keep it private and call your friend|कोड न बताएँ और दोस्त को कॉल करें|कोड न सांगता मित्राला फोन करेन'],
+ ['A colleague sends an unexpected file. What comes first?|सहकर्मी ने अनपेक्षित फ़ाइल भेजी। पहले क्या करें?|सहकाऱ्याने अनपेक्षित फाइल पाठवली. आधी काय कराल?',1,4,'Open the file|फ़ाइल खोलें|फाइल उघडेन','Verify with them separately|अलग माध्यम से पुष्टि करें|दुसऱ्या मार्गाने खात्री करेन','Send it to the group|ग्रुप में भेजें|ग्रुपला पाठवेन'],
+ ['You entered a password on a suspicious page. What next?|संदिग्ध पेज पर पासवर्ड डाल दिया। अब क्या करें?|संशयास्पद पृष्ठावर पासवर्ड टाकला. पुढे काय कराल?',0,-1,'Change it through the official service|आधिकारिक सेवा से पासवर्ड बदलें|अधिकृत सेवेतून पासवर्ड बदलेन','Wait for a warning|चेतावनी की प्रतीक्षा करें|सूचनेची वाट पाहीन','Go back to the same link|उसी लिंक पर लौटें|त्याच लिंकवर परत जाईन'],
+ ['A caller claims you are under digital arrest. What should you do?|कोई फ़ोन पर डिजिटल अरेस्ट की धमकी देता है। क्या करें?|फोनवर डिजिटल अटकेची धमकी मिळाली. काय कराल?',1,-2,'Pay a fee|शुल्क चुकाएँ|शुल्क भरेन','End the call and report it|कॉल काटें और शिकायत करें|फोन बंद करून तक्रार करेन','Stay on video|वीडियो कॉल पर रहें|व्हिडिओ कॉलवर राहीन'],
+ ['A parcel text links to an unfamiliar website. Where can you check your order?|पार्सल के संदेश में अनजान लिंक है। ऑर्डर कहाँ जाँचेंगे?|पार्सलच्या संदेशात अनोळखी लिंक आहे. ऑर्डर कुठे तपासाल?',2,1,'In the text link|संदेश के लिंक पर|संदेशातील लिंकवर','On the sender’s suggested site|भेजने वाले की बताई साइट पर|पाठवणाऱ्याने सांगितलेल्या साइटवर','In the official shopping app|आधिकारिक शॉपिंग ऐप में|अधिकृत खरेदी ॲपमध्ये'],
+ ['A support caller asks to control your device. What should you do?|सहायता के नाम पर कॉलर डिवाइस का नियंत्रण माँगता है। क्या करें?|मदतीच्या नावाखाली कॉल करणारी व्यक्ती डिव्हाइसचे नियंत्रण मागते. काय कराल?',0,4,'Decline and contact official support|मना करके आधिकारिक मदद लें|नकार देऊन अधिकृत मदत घेईन','Allow access for one minute|एक मिनट की अनुमति दें|एक मिनिट प्रवेश देईन','Install the suggested app|बताया गया ऐप इंस्टॉल करें|सांगितलेले ॲप इन्स्टॉल करेन']
+];
+let question=0,answers=[];
+function quizPage(){
+ const n=quiz.length,score=answers.filter((x,i)=>quiz[i][1]===x).length;
+ const item=quiz[question];
+ if(!item)return '<section class="card stack"><h2>'+t('Your score|आपका स्कोर|तुमचे गुण')+' &nbsp; '+score+' / '+n+'</h2><p>'+t(score===n?'You identified all eight risks.|आपने आठों खतरे पहचाने।|तुम्ही आठही धोके ओळखले.':'Review the prevention guide and try again.|बचाव के उपाय पढ़ें और फिर प्रयास करें।|प्रतिबंधक उपाय वाचा आणि पुन्हा प्रयत्न करा.')+'</p><div class="links">'+btn('again','history','Retake quiz|दोबारा प्रयास करें|पुन्हा सोडवा')+link('prevent','shield')+'</div></section>';
+ const [prompt,correct,topic,...opts]=item;
+ const answered=answers.length>question;
+ const reason=topic===-2?t('End the call. Report digital arrest threats in India on 1930.|कॉल काटें और भारत में 1930 पर शिकायत करें।|कॉल बंद करा आणि भारतात 1930 वर तक्रार करा.'):t(topic===-1?recovery[1][2]:prevent[topic][2]);
+ return '<section class="card stack"><div class="split"><b>'+t('Question|प्रश्न|प्रश्न')+' '+(question+1)+' / '+n+'</b><span class="chip">'+score+' '+t('correct|सही|बरोबर')+'</span></div><div class="meter">'+quiz.map((_,i)=>'<span class="'+(i<answers.length?'on':'')+'"></span>').join('')+'</div><h2>'+t(prompt)+'</h2>'+opts.map((txt,i)=>'<button class="answer '+(answered?(correct===i?'good':answers[question]===i?'bad':''):'')+'" data-do="answer:'+i+'" '+(answered?'disabled':'')+'><b>'+String.fromCharCode(65+i)+'</b>'+t(txt)+(answered&&i===correct?icon('check'):'')+'</button>').join('')+(answered?'<div class="hint" role="status"><b>'+t(answers[question]===correct?'Correct|सही जवाब|बरोबर उत्तर':'Correct answer|सही जवाब|बरोबर उत्तर')+' · '+String.fromCharCode(65+correct)+'</b><p>'+reason+'</p></div><div>'+btn('next',null,question===n-1?'See results|परिणाम देखें|निकाल पाहा':'Next question|अगला प्रश्न|पुढील प्रश्न')+'</div>':'')+'</section>'
+}
+const lifecycle=[
+ ['mail','First contact|पहला संपर्क|पहिला संपर्क','A surprise message arrives about a bank card.|बैंक कार्ड के बारे में अचानक संदेश आता है।|बँकेच्या कार्डाविषयी अचानक संदेश येतो.'],
+ ['shield','Impersonation|नकली पहचान|खोटी ओळख','The sender uses a familiar bank name or logo.|भेजने वाला बैंक के नाम या लोगो की नकल करता है।|पाठवणारा बँकेचे नाव किंवा चिन्ह वापरतो.'],
+ ['clock','Pressure|दबाव|दबाव','A short deadline makes it feel risky to wait.|समय कम बताकर घबराहट पैदा की जाती है।|वेळ कमी असल्याचे सांगून घाई करायला लावली जाते.'],
+ ['link','Request|अनुरोध|विनंती','The sender asks you to follow a link or share a code.|लिंक खोलने या कोड बताने को कहा जाता है।|लिंक उघडण्यास किंवा कोड सांगण्यास सांगितले जाते.'],
+ ['lock','Possible disclosure|जानकारी लीक होने का खतरा|माहिती उघड होण्याचा धोका','Sharing a password can expose the account.|पासवर्ड देने से खाते तक पहुँच मिल सकती है।|पासवर्ड दिल्यास इतरांना खात्यात प्रवेश मिळू शकतो.'],
+ ['phone','Response|बचाव|प्रतिसाद','If you shared details, call your bank immediately through a trusted number.|जानकारी साझा की है तो तुरंत बैंक के आधिकारिक नंबर पर कॉल करें।|तपशील दिले असल्यास ताबडतोब बँकेच्या अधिकृत क्रमांकावर फोन करा.']
+];
+const types=[
+ ['mail','Email phishing|ईमेल फ़िशिंग|ईमेल फिशिंग','A fake account notice arrives by email and asks for your login details.|नकली ईमेल में खाते की जानकारी माँगी जाती है।|बनावट ईमेलद्वारे खात्याची माहिती मागितली जाते.'],
+ ['sms','Smishing|एसएमएस फ़िशिंग|एसएमएस फिशिंग','A text message demands an unexpected fee or directs you to a link.|संदेश में अचानक शुल्क माँगा जाता है या लिंक खोलने को कहा जाता है।|संदेशाद्वारे अनपेक्षित शुल्क मागतात किंवा लिंक उघडण्यास सांगतात.'],
+ ['phone','Vishing|फ़ोन पर फ़िशिंग|फोनवरील फिशिंग','A caller claims to be an official and demands a code or payment.|कोई अधिकारी बनकर फ़ोन पर कोड या पैसे माँगता है।|अधिकारी असल्याचे सांगून फोनवर कोड किंवा पैसे मागतात.'],
+ ['qr','QR phishing|QR फ़िशिंग|QR फिशिंग','A code hides a misleading site or an outgoing payment request.|QR कोड के पीछे नकली साइट या पैसे भेजने का अनुरोध हो सकता है।|QR कोडमागे बनावट साइट किंवा पैसे पाठवण्याची विनंती असू शकते.'],
+ ['bank','Banking phishing|बैंकिंग फ़िशिंग|बँकिंग फिशिंग','A false account warning asks for a PIN or card details.|खाते की झूठी चेतावनी देकर पिन या कार्ड की जानकारी माँगी जाती है।|खात्याविषयी खोटी सूचना देऊन पिन किंवा कार्डचे तपशील मागतात.'],
+ ['file','Attachment phishing|फ़ाइल के ज़रिए फ़िशिंग|फाइलद्वारे फिशिंग','An unexpected attachment is presented as an invoice or update.|अनजान फ़ाइल को बिल या अपडेट बताकर भेजा जाता है।|अनोळखी फाइल बिल किंवा अपडेट म्हणून पाठवली जाते.']
+];
+
+function page(id){
+ const learnLinks='<div class="links">'+link('learn','book')+link('quiz','quiz')+'</div>';
+ switch(id){
+  case 'quick':case 'extract':case 'learn':return practice(id);
+  case 'history':return '<div class="card">'+empty(previewMsg)+'</div>'+learnLinks;
+  case 'analytics':return '<div>'+stats()+'</div><section class="card stack">'+title('chart','Desktop analytics|डेस्कटॉप विश्लेषण|डेस्कटॉप विश्लेषण')+'<p>'+t(previewMsg)+'</p></section>';
+  case 'how':return '<div class="card stack">'+title('flow','A bank alert, step by step|बैंक के संदेश का उदाहरण|बँकेच्या संदेशाचे उदाहरण')+lifecycle.map(([k,h,b],i)=>'<div class="row"><span class="mark">'+icon(k)+'</span><div><h3>'+(i+1)+'. '+t(h)+'</h3><p>'+t(b)+'</p></div></div>').join('')+'</div>'+learnLinks;
+  case 'types':return '<div class="flow">'+types.map(([k,h,b])=>'<section class="card">'+title(k,h)+'<p>'+t(b)+'</p></section>').join('')+'</div>'+learnLinks;
+  case 'prevent':return '<div class="card">'+title('shield','Before you respond|जवाब देने से पहले|उत्तर देण्यापूर्वी')+'<p>'+t('Pause and check any unusual request independently.|रुकें और असामान्य अनुरोध की अलग से पुष्टि करें।|थांबा आणि असामान्य विनंतीची स्वतंत्रपणे खात्री करा.')+'</p></div>'+accordion(prevent,true)+warning()+'<div class="links">'+link('quiz','quiz')+link('help','flag')+'</div>'+references();
+  case 'quiz':return quizPage();
+  case 'help':return support();
+  case 'settings':return '<section class="card stack">'+title('lang',languageLabel)+'<p>'+t('The page follows your browser language until you choose another language. English is the fallback.|भाषा चुनने तक पेज आपके ब्राउज़र की भाषा अपनाता है। दूसरी भाषाओं के लिए अंग्रेज़ी दिखाई जाती है।|भाषा निवडेपर्यंत पृष्ठ ब्राउझरची भाषा वापरते. इतर भाषांसाठी इंग्रजी दिसेल.')+'</p><div class="links">'+languageBar()+btn('automatic','lang','Use browser language|ब्राउज़र की भाषा अपनाएँ|ब्राउझरची भाषा वापरा','outline small')+'</div><p class="mini" role="status">'+t(manual?'Manual selection|चुनी गई भाषा|निवडलेली भाषा':'Browser preference|ब्राउज़र की पसंद|ब्राउझरची निवड')+' · '+names[languages.indexOf(lang)]+'</p></section>'+warning();
+  case 'about':return pane('PhishGuard AI','AI-Based Phishing Detection and Prevention System|AI आधारित फ़िशिंग पहचान और रोकथाम प्रणाली|AI आधारित फिशिंग शोध व प्रतिबंध प्रणाली')+pane('About this webpage|इस वेबपेज के बारे में|या वेबपृष्ठाविषयी',previewMsg)+pane('Privacy|गोपनीयता|गोपनीयता','Only your language preference is saved in the browser. Practice and quiz progress reset on reload.|ब्राउज़र में केवल भाषा की पसंद सुरक्षित होती है। पेज फिर से लोड करने पर अभ्यास और प्रश्नोत्तरी रीसेट होते हैं।|ब्राउझरमध्ये फक्त भाषेची निवड जतन होते. पृष्ठ पुन्हा लोड केल्यावर सराव आणि प्रश्नमंजुषा नव्याने सुरू होतात.')+references();
+  default:return overview();
+ }
+}
+const pop=$('#popup');
+let popup='';
+function modal(type){
+ popup=type;
+ const h=type==='monitor'?'Screen monitoring|स्क्रीन की निगरानी|स्क्रीनचे निरीक्षण':'Banking phishing|बैंकिंग फ़िशिंग|बँकिंग फिशिंग';
+ const body=type==='monitor'?'<p>'+t(previewMsg)+'</p><div class="hint">'+t('Open PhishGuard.exe on Windows and select Start monitoring. You can also try the fictional example here.|Windows पर PhishGuard.exe खोलें और Start monitoring चुनें। आप यहाँ काल्पनिक उदाहरण भी देख सकते हैं।|Windows वर PhishGuard.exe उघडा आणि Start monitoring निवडा. तुम्ही इथे काल्पनिक उदाहरणही पाहू शकता.')+'</div><div>'+btn('demo','demo',demoLabel)+'</div>':
+ '<div><span class="chip">'+t('Classroom demo · SMS|अभ्यास · एसएमएस|सराव · एसएमएस')+'</span></div><p>'+t('A message threatens to block your bank account and asks for your OTP.|एक संदेश में बैंक खाता बंद करने की धमकी देकर OTP माँगा जाता है।|संदेशात बँक खाते बंद करण्याची धमकी देऊन OTP मागितला जातो.')+'</p><div class="hint">'+t('This is an example of banking phishing by SMS. Keep your code private and check your bank’s app.|यह एसएमएस से बैंकिंग फ़िशिंग का उदाहरण है। अपना कोड न बताएँ और बैंक के ऐप में जाँचें।|हे एसएमएसद्वारे बँकिंग फिशिंगचे उदाहरण आहे. कोड सांगू नका आणि बँकेच्या ॲपमध्ये तपासा.')+'</div>'+link('learn','book','See the warning signs|चेतावनी के संकेत देखें|धोक्याची चिन्हे पाहा');
+ pop.innerHTML='<div class="stack"><div class="split"><h2 id="dialogtitle">'+t(h)+'</h2><button data-do="dismiss" class="close" aria-label="'+t(closeLabel)+'">'+icon('close')+'</button></div>'+body+'</div>';
+ pop.setAttribute('aria-labelledby','dialogtitle');if(!pop.open)pop.showModal();
+}
+function render(){
+ const id=route();
+ document.documentElement.lang=lang;document.title='PhishGuard AI · '+label(id);
+ sidebar(id);
+ const display=id==='overview'?'<div class="display">'+icon('display')+t('Primary display|मुख्य स्क्रीन|मुख्य स्क्रीन')+'</div>':'';
+ $('#main').innerHTML='<header class="bar"><h1 tabindex="-1">'+label(id)+'</h1><div class="tools">'+languageBar()+display+'</div></header><div class="'+(id==='overview'?'':'stack')+'">'+page(id)+'</div>';
+ if(pop.open)modal(popup);
+}
+function changeLanguage(code){
+ const details=[...document.querySelectorAll('details')].map(d=>d.open);
+ manual=code;lang=code||preferred(navigator.languages||[navigator.language]);
+ try{if(code)localStorage.setItem(localeKey,code);else localStorage.removeItem(localeKey)}catch{}
+ render();
+ document.querySelectorAll('details').forEach((d,i)=>{if(details[i]!==undefined)d.open=details[i]});
+}
+function drawer(open){
+ document.body.classList.toggle('menu-open',open);
+ $('.mobile-top .menu-btn').setAttribute('aria-expanded',String(open));
+ $('.shell').inert=open;
+ if(open)$('.close-menu').focus();else $('.mobile-top .menu-btn').focus({preventScroll:true});
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button,a');if(!b)return;
+ if(b.tagName==='A'){
+  if(pop.open)pop.close();
+  if(document.body.classList.contains('menu-open'))drawer(false);
+  if(b.hash==='#'+route()){window.scrollTo(0,0)}
+  return;
+ }
+ if(b.dataset.lang){
+  const index=[...document.querySelectorAll('.lang')].indexOf(b.closest('.lang'));
+  changeLanguage(b.dataset.lang);
+  document.querySelectorAll('.lang')[index]?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});return;
+ }
+ if(!b.dataset.do)return;
+ const [a,f]=b.dataset.do.split(':'),n=Number(f);
+ switch(a){
+  case 'openNav':drawer(true);return;
+  case 'closeNav':drawer(false);return;
+  case 'monitor':case 'demo':modal(a);return;
+  case 'dismiss':pop.close();return;
+  case 'automatic':changeLanguage(null);return;
+  case 'mode':mode=n;break;
+  case 'reveal':found[mode]=new Set([0,1,2]);break;
+  case 'reset':found[mode].clear();break;
+  case 'clue':found[mode].add(n);break;
+  case 'answer':if(question===answers.length)answers.push(n);break;
+  case 'next':if(answers.length>question)question++;break;
+  case 'again':answers=[];question=0;break;
+ }
+ render();
+ const target=a==='answer'?'next':a==='next'||a==='again'?'answer:0':b.dataset.do;
+ const focus=document.querySelector('[data-do="'+target+'"]');
+ if(focus)focus.focus({preventScroll:a!=='answer'});else $('#main h1').focus({preventScroll:true});
+ if(a==='next'||a==='again')window.scrollTo(0,0);
+});
+window.addEventListener('hashchange',()=>{if(pop.open)pop.close();render();window.scrollTo(0,0);$('#main h1').focus({preventScroll:true})});
+window.addEventListener('languagechange',()=>{if(!manual)changeLanguage(null)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-open'))drawer(false)});
+window.addEventListener('resize',()=>{if(window.innerWidth>820&&document.body.classList.contains('menu-open'))drawer(false)});
+render();
+</script>
+</body>
+</html>
