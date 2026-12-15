@@ -357,12 +357,46 @@ details p{padding-left:30px}details+details{margin-top:16px;padding-top:16px;bor
  *,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
  #halo{display:none}
 }
+.preview{cursor:pointer}.preview:before{background:var(--purple)}
+.preview.running:before{background:#7af3bc}
+.mast .profile i{width:40px;height:40px}
+textarea,select,input[type=file]{font:inherit;color:var(--ink);background:#0e0c11;padding:12px 15px;max-width:100%;width:100%;border:1px solid #493a55;border-radius:12px;outline-offset:3px}
+textarea{resize:vertical;min-height:143px;line-height:1.55}
+textarea:focus-visible,select:focus-visible{outline:2px solid var(--purple)}
+select{width:auto;padding:7px 12px}
+.drop{display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;min-width:0;cursor:pointer;gap:12px;padding:26px 14px;background:linear-gradient(145deg,#22192b,#16101c);border:1px dashed #9469ba;border-radius:18px}
+.drop>*{min-width:0;max-width:100%}.drop .i{width:35px;height:35px;color:var(--purple)}.drop small,.result small{color:#c4b7ce}
+.drop:hover{border-color:var(--pale)}input::file-selector-button{cursor:pointer;border-radius:7px;border:0;background:#d9b8ff;color:#251436;padding:6px 10px;font:inherit;margin-right:9px}
+.failure,.result li::marker{color:var(--gold)}
+.result ul{margin:0;padding-left:18px;color:#e4dfea;font-size:.95rem}.result li+li{margin-top:7px}
+.result .split{flex-wrap:wrap}.result h2{font-size:1.2rem}
+.gauge{--risk:#89edc5;border-radius:100%;padding:4px;display:grid;place-items:center;flex:none;width:65px;height:65px;font-size:1.35rem;background:radial-gradient(closest-side,#171419 85%,transparent 87%),conic-gradient(var(--risk) var(--percent),#3d3346 0)}
+.gauge.warn{--risk:#ffd570}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:26em;overflow:auto}
+.alertRow em.low{background:#b1f3d8}.alertRow small{line-height:1.4}
+.noAlerts{display:grid;justify-items:center;align-content:center;gap:12px;background:linear-gradient(125deg,#1b191e,#121014);padding:26px 12px;border-radius:19px;min-height:188px;text-align:center}
+.noAlerts .mark{border-radius:50%}.sub .graph{min-height:245px}.allKinds{display:flex;gap:8px;flex-wrap:wrap}
+.sub .typeGrid{margin:0}.sub .typeCard{min-height:auto}
+#live,#notice{position:fixed;z-index:8;border-radius:15px;border:1px solid #b584f6;box-shadow:0 5px 35px #000a;background:#21182d;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;font-size:.94rem}
+#live{bottom:12px;left:12px;max-width:calc(100% - 24px)}#notice{top:14px;right:14px;max-width:320px;background:#30241a;border-color:var(--gold)}
+.spinner{display:inline-block;flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #45364e;border-top-color:var(--purple);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.65;cursor:wait}.sub .practice{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1040px){.mast .tools{gap:7px}.mast .profile span{display:none}.mast .profile{margin-left:0}}
+@media(max-width:820px){.sub .practice{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.preview{font-size:.73rem!important;max-width:46%;line-height:1.1}.mast .profile i{width:37px;height:37px}}
+@media(max-width:380px){.mast .preview{padding:0 6px;max-width:43%;font-size:.68rem!important;gap:4px}.mast .preview:before{display:none}.lang button{padding:0 4px}}
+
+.canvas{position:relative}.blankChart{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:1;background:#131018;color:#cec3db;border-radius:14px;padding:9px 14px;pointer-events:none;max-width:90%;width:max-content;font-size:.91rem}
+
 </style></head>
 <body>
 <div class="frame"><div class="inside"><header class="mast"></header><div class="layout"><nav id="rail" aria-label="PhishGuard AI"></nav><main id="main"></main></div></div></div>
 <button class="scrim" data-do="closeNav" tabindex="-1" aria-hidden="true"></button>
 <aside id="sidebar" inert></aside><dialog id="popup"></dialog><div id="halo" aria-hidden="true"></div>
-<script>
+<section id="live" role="status" hidden></section><section id="notice" role="alert" hidden></section>
+<script src="./forest.js"></script><script src="./engine.js"></script><script src="./jsQR.js"></script>
+<script src="./tesseract.min.js"></script><script src="./fflate.js"></script><script>
 const paths={"chart":"M3 3 V21 H22 M8 17 V12 M13 17 V5 M18 17 V9","book":"M12 6 Q8 3 2 5 V19 Q8 17 12 20 Q16 17 22 19 V5 Q16 3 12 6 V20","flow":"M4 6 A2.5 2.5 0 1 0 9 6 A2.5 2.5 0 1 0 4 6 M9 6 H17 Q23 6 21 12 Q20 15 17 15 H5 M9 11 L5 15 L9 19","tiles":"M12 2 L22 7 L12 12 L2 7 Z M2 12 L12 17 L22 12 M2 17 L12 22 L22 17","quiz":"M9 4 H4 V22 H20 V4 H15 M9 2 H15 V6 H9 Z M8 14 L11 17 L16 11","flag":"M5 22 V3 Q10 1 14 4 Q17 6 21 4 V14 Q17 16 14 14 Q10 11 5 13","save":"M12 2 V15 M7 10 L12 15 L17 10 M3 15 V21 H21 V15","extract":"M4 3 H14 L19 8 V11 M14 3 V8 H19 M4 3 V21 H10 M8 8 H10 M8 12 H11 M13 16 A4 4 0 1 0 21 16 A4 4 0 1 0 13 16 M20 19 L23 22","link":"M9 8 L6 8 A5 5 0 1 0 6 18 L10 18 M14 8 H18 A5 5 0 0 1 18 18 H15 M7 13 H17","sms":"M3 4 H21 V17 H10 L5 21 V17 H3 Z M7 9 H17 M7 13 H13","mail":"M2 5 H22 V19 H2 Z M3 6 L12 13 L21 6","phone":"M5 3 H9 L11 8 L8 10 Q10 14 14 16 L16 13 L21 15 V19 Q20 22 15 20 Q5 16 3 7 Q2 4 5 3 Z","qr":"M3 3 H10 V10 H3 Z M14 3 H21 V10 H14 Z M3 14 H10 V21 H3 Z M14 14 H17 V17 H21 V21 M14 20 H16 M21 14 H21.2","apk":"M4 9 L12 4 L20 9 V18 L12 22 L4 18 Z M4 9 L12 13 L20 9 M12 13 V22 M8 6 L16 11","home":"M3 3 H10 V10 H3 Z M14 3 H21 V10 H14 Z M3 14 H10 V21 H3 Z M14 14 H21 V21 H14 Z","scan":"M3 9 V5 Q3 3 5 3 H9 M15 3 H19 Q21 3 21 5 V9 M21 15 V19 Q21 21 19 21 H15 M9 21 H5 Q3 21 3 19 V15 M2 12 H22 M8 8 H16 M8 16 H13","history":"M3 11 A9 9 0 1 1 6 19 M3 5 V11 H9 M12 7 V12 L15.5 14","settings":"M10 2 H14 L15 5 L17 6 L20 5 L22 9 L20 11 V13 L22 15 L20 19 L17 18 L15 19 L14 22 H10 L9 19 L7 18 L4 19 L2 15 L4 13 V11 L2 9 L4 5 L7 6 L9 5 Z M8.5 12 A3.5 3.5 0 1 0 15.5 12 A3.5 3.5 0 1 0 8.5 12","lock":"M5 10 H19 V21 H5 Z M8 10 V7 A4 4 0 0 1 16 7 V10 M12 14 V17","play":"M6 3 L21 12 L6 21 Z","pause":"M6 4 H9 V20 H6 Z M15 4 H18 V20 H15 Z","stop":"M5 5 H19 V19 H5 Z","display":"M4 3 H20 Q22 3 22 5 V15 Q22 17 20 17 H4 Q2 17 2 15 V5 Q2 3 4 3 Z M12 17 V21 M7 21 H17","shield":"M12 2 L21 5 V11 Q21 18 12 22 Q3 18 3 11 V5 Z M8 11.5 L11 14.5 L16.5 9","warning":"M12 2 L22 20 H2 Z M12 9 V13 M12 16 V16.5","clock":"M2.5 12 A9.5 9.5 0 1 0 21.5 12 A9.5 9.5 0 1 0 2.5 12 M12 6 V12 L16 14","arrow":"M4 12 H20 M14 6 L20 12 L14 18","back":"M20 12 H4 M10 6 L4 12 L10 18","demo":"M2 4 H22 V18 H2 Z M10 8 L15 11 L10 14 Z M8 21 H16","file":"M4 2 H14 L20 8 V22 H4 Z M14 2 V8 H20 M8 13 H16 M8 17 H14","photo":"M3 3 H21 V21 H3 Z M3 18 L9 12 L13 16 L16 13 L21 18 M13 8 A1.5 1.5 0 1 0 16 8 A1.5 1.5 0 1 0 13 8","trash":"M3 6 H21 M9 6 V3 H15 V6 M6 6 L7 21 H17 L18 6 M10 10 V17 M14 10 V17","check":"M4 12 L10 18 L20 6","close":"M6 6 L18 18 M18 6 L6 18","dot":"M5 12 A7 7 0 1 1 19 12 A7 7 0 1 1 5 12 M10 12 A2 2 0 1 1 14 12 A2 2 0 1 1 10 12","pulse":"M2 12 H7 L10 4 L14 20 L17 12 H22","info":"M3 12 A9 9 0 1 1 21 12 A9 9 0 1 1 3 12 M12 11 V16 M12 7 V7.4","bars":"M3 5H21 M3 12H21 M3 19H21","lang":"M2 5H14 M8 2V5 M12 5Q11 12 4 16 M5 8Q7 12 11 14 M12 22L17 10L22 22 M14 18H20","bank":"M2 8L12 2L22 8V9H2Z M5 12V18 M10 12V18 M14 12V18 M19 12V18 M2 21H22","plus":"M12 5V19 M5 12H19"};
 const $=s=>document.querySelector(s);
 const languages=['en','hi','mr'], names=['English','हिंदी','मराठी'];
@@ -404,18 +438,14 @@ const title=(k,txt)=>'<h2 class="row">'+icon(k)+t(txt)+'</h2>';
 const notes=s=>'<div class="note row">'+icon('info')+'<span>'+t(s)+'</span></div>';
 function route(){return pages.find(p=>p[0]===location.hash.slice(1))?.[0]||'overview'}
 
-const emptyHead='No alerts recorded|कोई चेतावनी दर्ज नहीं हुई|कोणतीही सूचना नोंदवलेली नाही';
-const emptyText='Alerts from screen monitoring and quick scans will appear here.|स्क्रीन निगरानी और त्वरित स्कैन की चेतावनियाँ यहाँ दिखेंगी।|स्क्रीन निरीक्षण आणि झटपट स्कॅनच्या सूचना येथे दिसतील.';
-function empty(text=emptyText){return '<div class="empty"><div class="mark">'+icon('shield')+'</div><h3>'+t(emptyHead)+'</h3><p>'+t(text)+'</p></div>'}
-function stats(){return '<div class="stats">'+[['scan','Screens scanned|स्कैन की गई स्क्रीन|स्कॅन केलेल्या स्क्रीन','0'],['warning','Threat alerts|खतरे की चेतावनियाँ|धोक्याच्या सूचना','0'],['clock','Scan interval|स्कैन का अंतराल|स्कॅनमधील अंतर',t('3 sec|3 सेकंड|3 सेकंद')]].map(([k,s,v])=>'<div class="stat"><div class="mark">'+icon(k)+'</div><div><span>'+t(s)+'</span><b>'+v+'</b></div></div>').join('')+'</div>'}
-const previewMsg='This webpage previews the desktop dashboard. Screen monitoring and scanning are available in the PhishGuard AI Windows app. This page cannot see your screen or your scan history.|यह वेबपेज डेस्कटॉप डैशबोर्ड का पूर्वावलोकन है। स्क्रीन निगरानी और स्कैन के लिए PhishGuard AI का Windows ऐप खोलें। यह पेज आपकी स्क्रीन या पिछले स्कैन नहीं देख सकता।|हे वेबपृष्ठ डेस्कटॉप डॅशबोर्डची झलक दाखवते. स्क्रीन निरीक्षण आणि स्कॅनसाठी PhishGuard AI चे Windows ॲप उघडा. या पृष्ठाला तुमची स्क्रीन किंवा स्कॅनचा इतिहास दिसत नाही.';
+
 Object.assign(paths,{
  search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',
  upRight:'M5 19L19 5M6 5H19V18', right:'M9 5L16 12L9 19',down:'M5 9L12 16L19 9',
  pie:'M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22A9 9 0 0 0 14 2Z',
  menu:'M3 6H21M3 12H17M3 18H21', bolt:'M14 2L4 14H11L10 22L20 10H13Z'
 });
-const searchText='Search pages|पेज खोजें|पृष्ठे शोधा',demoText='Demo data|डेमो डेटा|नमुना डेटा';
+const searchText='Search pages|पेज खोजें|पृष्ठे शोधा';
 const alertsText='Recent alerts|हाल की चेतावनियाँ|अलीकडील सूचना';
 const activityText='Threat activity|खतरों की गतिविधि|धोक्यांची नोंद';
 const allText='View all|सभी देखें|सर्व पहा';
@@ -428,20 +458,21 @@ function navLink(id,p,k){
 function sidebar(id){
  const top=$('.mast'),menu=t(menuLabel);
  top.innerHTML=`<div class="row"><button class="menu-btn phoneMenu" data-do="openNav" aria-controls="sidebar" aria-expanded="false" aria-label="${menu}">${icon('menu')}</button>${logo()}</div>
- <div class="tools"><button class="searchBtn" aria-label="${t(searchText)}" title="${t(searchText)} (/) " data-do="search">${icon('search')}</button><button class="preview" data-do="monitor">${t(demoText)}</button>${languageBar()}
- <button class="profile" data-do="monitor"><span>${t('Web preview|वेब प्रीव्यू|वेब पूर्वावलोकन')}<small>${t('Monitoring off|निगरानी बंद|निरीक्षण बंद')}</small></span><i>${icon('shield')}</i></button></div>`;
+ <div class="tools"><button class="searchBtn" aria-label="${t(searchText)}" title="${t(searchText)} (/) " data-do="search">${icon('search')}</button><button class="preview ${live?'running':''}" data-do="${live?'end':'monitor'}">${t(monitorLabel())}</button>${languageBar()}
+ <button class="profile" data-do="monitor" aria-label="${t(monitorText)}"><span>${localText()}<small>${t(live?'Monitoring on|निगरानी चालू|निरीक्षण सुरू':'Monitoring off|निगरानी बंद|निरीक्षण बंद')}</small></span>
+<i>${icon('shield')}</i></button></div>`;
  const rail=['overview','quick','extract','history','analytics','learn','prevent','quiz','help','settings'];
  $('#rail').innerHTML=`<button class="menu-btn" data-do="openNav" aria-controls="sidebar" aria-expanded="false" aria-label="${menu}">${icon('menu')}<span>${menu}</span></button>`+rail.map((p,i)=>(i===5?'<hr>':i===8?'<div class="filler"></div>':'')+navLink(id,p,p==='analytics'?'pie':pages.find(row=>row[0]===p)[1])).join('');
  $('#sidebar').innerHTML=`<div class="split">${logo()}<button class="close-menu" data-do="closeNav" aria-label="${t(closeLabel)}">${icon('close')}</button></div>
  <nav aria-label="${menu}">${pages.map(([p,k],n)=>(groups[n]?'<div class="group">'+t(groups[n])+'</div>':'')+navLink(id,p,k)).join('')}</nav>`;
 }
-let unit=0,index=8,visible=[true,true];
+let unit=0,index=11,visible=[true,true];
 const units=['Days|दिन|दिवस','Weeks|हफ्ते|आठवडे','Months|महीने|महिने'];
 const prev=['Previous day|पिछला दिन|मागील दिवस','Previous week|पिछला हफ्ता|मागील आठवडा','Previous month|पिछला महीना|मागील महिना'];
 const nowText=['Selected day|चुना दिन|निवडलेला दिवस','Selected week|चुना हफ्ता|निवडलेला आठवडा','Selected month|चुना महीना|निवडलेला महिना'];
-const today=new Date();today.setHours(12,0,0,0);
+
 function period(i){
- const d=new Date(today),offset=i-11;
+ const d=new Date(),offset=i-11;d.setHours(12,0,0,0);
  if(unit===0)d.setDate(d.getDate()+offset);
  if(unit===1)d.setDate(d.getDate()-(d.getDay()+6)%7+offset*7);
  if(unit===2){d.setDate(1);d.setMonth(d.getMonth()+offset)}
@@ -455,14 +486,7 @@ function dates(){
  return `<button class="date" data-do="date:${i}" aria-pressed="${i===index}" title="${caption}" aria-label="${unit===2?mo+' '+d.getFullYear():caption}"><b>${unit===2?mo:two(d.getDate())}</b><small>${unit===0?fmt(d,{weekday:'short'}):unit===1?mo:d.getFullYear()}</small></button>`
  }).join('')
 }
-// Reproducible demonstration series only. The web version has no access to a scan database.
-function series(i){
- const end=period(i);end.setMonth(end.getMonth()+1,0);
- const seed=i+unit*13,n=[24,7,end.getDate()][unit],mult=[1,6,1][unit];
- if(!unit&&i===8)return [13,13,7,10,15,12,19,14,16,12,4,6,29,25,12,16,13,11,17,14,15,20,12,14];
- if(!unit&&i===7)return [17,10,16,12,14,15,20,22,13,11,14,14,18,24,18,22,26,25,17,21,18,9,20,21];
- return Array.from({length:n},(_,j)=>Math.max(2,Math.round((15+5*Math.sin(seed*4+j*.78)+4*Math.cos(seed+j*2.4)+3*Math.sin(seed*j*1.5))*mult)))
-}
+
 function curve(vals,ceiling,len=vals.length){
  const pts=vals.map((v,i)=>[i*1000/(len-1),200-200*v/ceiling]);
  let path='M'+pts[0];
@@ -472,19 +496,19 @@ function curve(vals,ceiling,len=vals.length){
  }
  return path
 }
-function ticks(){const a=series(index),b=series(index-1);return [a,b.slice(0,a.length)]}
+
 function timeLabel(j){
  if(!unit)return two(j)+':00';
  const d=period(index);d.setDate(d.getDate()+j);
  return unit===1?fmt(d,{weekday:'short'}):String(j+1)
 }
 function graph(){
- const data=ticks(),cap=unit===1?200:32;
+ const data=ticks(),cap=scale(data);
  const title=[t(nowText[unit]),t(prev[unit])];
  const total=data.map(arr=>arr.reduce((a,b)=>a+b,0));
  const n=data[0].length,steps=[9,7,7][unit];
  return `<div class="legend">${title.map((s,i)=>`<button class="key k${i}" data-do="line:${i}" aria-pressed="${visible[i]}"><i></i>${s} <b>${total[i]}</b></button>`).join('')}</div>
- <div class="canvas"><div class="yaxis">${[4,3,2,1,0].map(x=>'<span>'+x*cap/4+'</span>').join('')}</div>
+ <div class="canvas">${!total.some(Boolean)?'<span class="blankChart">'+t("No alerts for these periods|इन अवधियों में कोई चेतावनी नहीं|या कालावधीत सूचना नाहीत")+'</span>':""}<div class="yaxis">${[4,3,2,1,0].map(x=>'<span>'+x*cap/4+'</span>').join('')}</div>
  <div class="plot" tabindex="0" role="slider" aria-label="${t(activityText)}" aria-valuemin="0" aria-valuemax="${n-1}" aria-valuenow="0" aria-valuetext="${timeLabel(0)} · ${data[0][0]} / ${data[1][0]}">
  <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
  <defs><linearGradient id="violet" x2="0" y2="1"><stop stop-color="#ad63f5" stop-opacity=".42"/><stop offset="1" stop-color="#9243ef" stop-opacity=".055"/></linearGradient></defs>
@@ -496,7 +520,7 @@ function graph(){
  </div></div>`
 }
 function inspect(plot,j){
- const data=ticks(),n=data[0].length,cap=unit===1?200:32;
+ const data=ticks(),n=data[0].length,cap=scale(data);
  j=Math.min(n-1,Math.max(0,j));
  const pct=100*j/(n-1),cross=plot.querySelector('.cross'),bubble=plot.querySelector('.bubble');
  plot.setAttribute('aria-valuenow',j);plot.setAttribute('aria-valuetext',timeLabel(j)+' · '+data.map(a=>a[j]).join(' / '));
@@ -509,24 +533,7 @@ function inspect(plot,j){
 function visual(){
  return `<div class="calendar">${dates()}</div><div class="graph">${graph()}</div>`
 }
-const typeMap=[0,1,3],palette=['lilac','lemon','peach'];
-function disc(i){return '<span class="disc '+palette[i]+'">'+icon(cases[i][0])+'</span>'}
-function categories(){
- const sum=series(index).reduce((a,b)=>a+b,0);
- const a=42+(index*3+unit)%10,b=28+(index+unit*3)%7;
- const counts=[Math.round(sum*a/100),Math.round(sum*b/100)];counts.push(sum-counts[0]-counts[1]);
- return typeMap.map((k,i)=>{
- const share=[a,b,100-a-b][i];
- const order=Array.from({length:48},(_,i)=>i);let seed=index+unit*31+i*517+9;for(let j=47;j>0;j--){seed=(seed*16807)%2147483647;const k=seed%(j+1);[order[j],order[k]]=[order[k],order[j]]}
- const dots=Array.from({length:48},(_,j)=>'<i class="'+(order[j]<Math.round(share*.48)?'gold':'')+'" style="--j:'+j+'"></i>').join('');
- return `<button class="typeCard reactive" data-do="type:${i}"><span class="typeTop">${disc(i)}<strong>${t(types[k][1])}</strong>${icon('upRight')}</span>
- <span class="metrics"><b>${counts[i]}</b>${t('alerts|चेतावनियाँ|सूचना')}<em>${share}%</em></span><span class="dots" aria-hidden="true">${dots}</span></button>`
- }).join('')
-}
-function alertRows(){
- const high=t('High|उच्च|उच्च'),medium=t('Medium|मध्यम|मध्यम');
- return cases.map((c,i)=>`<button class="alertRow reactive" data-do="alert:${i}">${disc(i)}<span>${t(c[2])}<small>${t(types[typeMap[i]][1])}</small></span><em class="${i===1?'mid':''}">${i===1?medium:high}</em></button>`).join('')
-}
+const palette=['lilac','lemon','peach'];
 function aside(){
  return `<aside class="side"><section><h2>${t(actionText)}</h2><div class="rows">
  ${['quick','extract'].map((p,i)=>`<a href="#${p}" class="actionRow reactive"><span class="disc ${i?'lemon':'lilac'}">${icon(i?'extract':'scan')}</span>${label(p)}${icon('upRight')}</a>`).join('')}</div></section>
@@ -539,7 +546,7 @@ function overview(){
  <div class="typeGrid">${categories()}</div></section></div>${aside()}</div>`
 }
 
-function warning(){return '<section class="warning"><div class="split">'+title('lang','Citizen warning preview|नागरिकों के लिए चेतावनी|नागरिकांसाठी इशारा')+languageBar()+'</div><p>'+t('Urgent warning! Police, CBI and other government agencies do not place people under “digital arrest” or demand money over video calls. End the call and report it on 1930 in India.|तुरंत ध्यान दें! पुलिस, CBI या कोई सरकारी एजेंसी वीडियो कॉल पर किसी को ‘डिजिटल अरेस्ट’ नहीं करती और पैसे नहीं माँगती। तुरंत कॉल काटें और भारत में 1930 पर शिकायत करें।|तातडीचा इशारा! पोलीस, CBI किंवा कोणतीही सरकारी यंत्रणा व्हिडिओ कॉलवर ‘डिजिटल अरेस्ट’ करत नाही किंवा पैसे मागत नाही. ताबडतोब कॉल बंद करा आणि भारतात 1930 वर तक्रार करा.')+'</p></section>'}
+function warning(){return '<section class="warning"><div class="split">'+title('lang','Citizen warning|नागरिकों के लिए चेतावनी|नागरिकांसाठी इशारा')+languageBar()+'</div><p>'+t('Urgent warning! Police, CBI and other government agencies do not place people under “digital arrest” or demand money over video calls. End the call and report it on 1930 in India.|तुरंत ध्यान दें! पुलिस, CBI या कोई सरकारी एजेंसी वीडियो कॉल पर किसी को ‘डिजिटल अरेस्ट’ नहीं करती और पैसे नहीं माँगती। तुरंत कॉल काटें और भारत में 1930 पर शिकायत करें।|तातडीचा इशारा! पोलीस, CBI किंवा कोणतीही सरकारी यंत्रणा व्हिडिओ कॉलवर ‘डिजिटल अरेस्ट’ करत नाही किंवा पैसे मागत नाही. ताबडतोब कॉल बंद करा आणि भारतात 1930 वर तक्रार करा.')+'</p></section>'}
 
 const cases=[
  ['mail','Email|ईमेल|ईमेल','Account notice|खाते की सूचना|खात्याबद्दल सूचना',
@@ -566,8 +573,8 @@ function practice(id){
  const message=t(body).replace(/\[([^\]]+)\]/g,(_,val)=>'<button class="clue" aria-pressed="'+chosen.has(i)+'" data-do="clue:'+i+++'">'+val+'</button>');
  const count=chosen.size+' / 3';
  const prompt='Select each highlighted detail to see the warning signs.|चेतावनी के संकेत समझने के लिए हर रंगीन हिस्से को चुनें।|धोक्याची चिन्हे समजून घेण्यासाठी ठळक केलेला प्रत्येक भाग निवडा.';
- return (id==='learn'?pane('What is phishing?|फ़िशिंग क्या है?|फिशिंग म्हणजे काय?','Someone pretends to be a trusted person or service to get you to share a secret, open a file or send money.|कोई भरोसेमंद व्यक्ति या संस्था बनकर आपसे गोपनीय जानकारी माँगता है, फ़ाइल खुलवाता है या पैसे भेजने को कहता है।|विश्वासू व्यक्ती किंवा संस्थेचे सोंग घेऊन तुमच्याकडून गुप्त माहिती घेणे, फाइल उघडायला लावणे किंवा पैसे मागणे म्हणजे फिशिंग.'):
- pane('Practice with samples|उदाहरणों के साथ अभ्यास करें|उदाहरणांवर सराव करा',previewMsg,'hint'))+
+ return (pane('What is phishing?|फ़िशिंग क्या है?|फिशिंग म्हणजे काय?','Someone pretends to be a trusted person or service to get you to share a secret, open a file or send money.|कोई भरोसेमंद व्यक्ति या संस्था बनकर आपसे गोपनीय जानकारी माँगता है, फ़ाइल खुलवाता है या पैसे भेजने को कहता है।|विश्वासू व्यक्ती किंवा संस्थेचे सोंग घेऊन तुमच्याकडून गुप्त माहिती घेणे, फाइल उघडायला लावणे किंवा पैसे मागणे म्हणजे फिशिंग.')
+)+
  '<div class="split"><div class="tabs">'+cases.map(([k,n],j)=>'<button data-do="mode:'+j+'" class="btn small" aria-pressed="'+(mode===j)+'">'+icon(k)+t(n)+'</button>').join('')+'</div><span class="chip">'+t('Fictional example|काल्पनिक उदाहरण|काल्पनिक उदाहरण')+'</span></div><p>'+t(prompt)+'</p>'+
  '<div class="practice"><section class="card stack">'+title(ic,heading)+'<p class="message">'+message+'</p></section><section class="card"><div class="split"><h2>'+t('Warning signs|चेतावनी के संकेत|धोक्याची चिन्हे')+'</h2><span class="chip">'+count+'</span></div><div aria-live="polite" class="reasons">'+details.map(([key,txt],j)=>'<div><b class="row">'+icon(chosen.has(j)?'check':'scan')+t(key)+'</b>'+(chosen.has(j)?'<p>'+t(txt)+'</p>':'')+'</div>').join('')+'</div><div class="links">'+btn('reveal','check','Reveal all|सभी देखें|सर्व दाखवा','small')+btn('reset','history','Reset|फिर से शुरू करें|पुन्हा सुरू करा','small outline')+'</div></section></div>'+
  '<div class="links">'+link('how','flow')+link('quiz','quiz')+'</div>'+warning()
@@ -636,38 +643,456 @@ const types=[
 function page(id){
  const learnLinks='<div class="links">'+link('learn','book')+link('quiz','quiz')+'</div>';
  switch(id){
-  case 'quick':case 'extract':case 'learn':return practice(id);
-  case 'history':return '<section class="card"><div class="split">'+title('history',alertsText)+'<span class="chip">'+t(demoText)+'</span></div><div class="rows">'+alertRows()+'</div></section>'+pane('Web preview|वेब प्रीव्यू|वेब पूर्वावलोकन',previewMsg,'hint')+learnLinks;
-  case 'analytics':return '<div>'+stats()+'</div><section class="card stack">'+title('chart','Desktop analytics|डेस्कटॉप विश्लेषण|डेस्कटॉप विश्लेषण')+'<p>'+t(previewMsg)+'</p></section>';
+  case 'quick':case 'extract':return scanner(id);
+  case 'learn':return practice(id);
+  case 'history':return historyPage();
+  case 'analytics':return analytics();
   case 'how':return '<div class="card stack">'+title('flow','A bank alert, step by step|बैंक के संदेश का उदाहरण|बँकेच्या संदेशाचे उदाहरण')+lifecycle.map(([k,h,b],i)=>'<div class="row"><span class="mark">'+icon(k)+'</span><div><h3>'+(i+1)+'. '+t(h)+'</h3><p>'+t(b)+'</p></div></div>').join('')+'</div>'+learnLinks;
   case 'types':return '<div class="flow">'+types.map(([k,h,b])=>'<section class="card">'+title(k,h)+'<p>'+t(b)+'</p></section>').join('')+'</div>'+learnLinks;
   case 'prevent':return '<div class="card">'+title('shield','Before you respond|जवाब देने से पहले|उत्तर देण्यापूर्वी')+'<p>'+t('Pause and check any unusual request independently.|रुकें और असामान्य अनुरोध की अलग से पुष्टि करें।|थांबा आणि असामान्य विनंतीची स्वतंत्रपणे खात्री करा.')+'</p></div>'+accordion(prevent,true)+warning()+'<div class="links">'+link('quiz','quiz')+link('help','flag')+'</div>'+references();
   case 'quiz':return quizPage();
   case 'help':return support();
-  case 'settings':return '<section class="card stack">'+title('lang',languageLabel)+'<p>'+t('The page follows your browser language until you choose another language. English is the fallback.|भाषा चुनने तक पेज आपके ब्राउज़र की भाषा अपनाता है। दूसरी भाषाओं के लिए अंग्रेज़ी दिखाई जाती है।|भाषा निवडेपर्यंत पृष्ठ ब्राउझरची भाषा वापरते. इतर भाषांसाठी इंग्रजी दिसेल.')+'</p><div class="links">'+languageBar()+btn('automatic','lang','Use browser language|ब्राउज़र की भाषा अपनाएँ|ब्राउझरची भाषा वापरा','outline small')+'</div><p class="mini" role="status">'+t(manual?'Manual selection|चुनी गई भाषा|निवडलेली भाषा':'Browser preference|ब्राउज़र की पसंद|ब्राउझरची निवड')+' · '+names[languages.indexOf(lang)]+'</p></section>'+warning();
-  case 'about':return pane('PhishGuard AI','AI-Based Phishing Detection and Prevention System|AI आधारित फ़िशिंग पहचान और रोकथाम प्रणाली|AI आधारित फिशिंग शोध व प्रतिबंध प्रणाली')+pane('About this webpage|इस वेबपेज के बारे में|या वेबपृष्ठाविषयी',previewMsg)+pane('Privacy|गोपनीयता|गोपनीयता','Only your language preference is saved in the browser. Practice and quiz progress reset on reload.|ब्राउज़र में केवल भाषा की पसंद सुरक्षित होती है। पेज फिर से लोड करने पर अभ्यास और प्रश्नोत्तरी रीसेट होते हैं।|ब्राउझरमध्ये फक्त भाषेची निवड जतन होते. पृष्ठ पुन्हा लोड केल्यावर सराव आणि प्रश्नमंजुषा नव्याने सुरू होतात.')+references();
+  case 'settings':return settingsPanel()+'<section class="card stack">'+title('lang',languageLabel)+'<p>'+t('The page follows your browser language until you choose another language. English is the fallback.|भाषा चुनने तक पेज आपके ब्राउज़र की भाषा अपनाता है। दूसरी भाषाओं के लिए अंग्रेज़ी दिखाई जाती है।|भाषा निवडेपर्यंत पृष्ठ ब्राउझरची भाषा वापरते. इतर भाषांसाठी इंग्रजी दिसेल.')+'</p><div class="links">'+languageBar()+btn('automatic','lang','Use browser language|ब्राउज़र की भाषा अपनाएँ|ब्राउझरची भाषा वापरा','outline small')+'</div><p class="mini" role="status">'+t(manual?'Manual selection|चुनी गई भाषा|निवडलेली भाषा':'Browser preference|ब्राउज़र की पसंद|ब्राउझरची निवड')+' · '+names[languages.indexOf(lang)]+'</p></section>'+warning();
+  case 'about':return pane('PhishGuard AI',description)+pane('Privacy|गोपनीयता|गोपनीयता',privacy)+pane('Preferences|पसंद|पसंती','Language, scan interval and quiz progress are saved in this browser.|भाषा, जाँच अंतराल और प्रश्नोत्तरी की प्रगति ब्राउज़र में सहेजे जाते हैं।|भाषा, तपासणी अंतर आणि प्रश्नमंजुषेची प्रगती ब्राउझरमध्ये जतन होते.')+notes(caution)+references();
   default:return overview();
  }
 }
 const pop=$('#popup');
 let popup='';
-function modal(type){
- popup=type;
- const h=type==='monitor'?'Screen monitoring|स्क्रीन की निगरानी|स्क्रीनचे निरीक्षण':'Banking phishing|बैंकिंग फ़िशिंग|बँकिंग फिशिंग';
- const body=type==='monitor'?'<p>'+t(previewMsg)+'</p><div class="hint">'+t('Open PhishGuard.exe on Windows and select Start monitoring. You can also try the fictional example here.|Windows पर PhishGuard.exe खोलें और Start monitoring चुनें। आप यहाँ काल्पनिक उदाहरण भी देख सकते हैं।|Windows वर PhishGuard.exe उघडा आणि Start monitoring निवडा. तुम्ही इथे काल्पनिक उदाहरणही पाहू शकता.')+'</div><div>'+btn('demo','demo',demoLabel)+'</div>':
- '<div><span class="chip">'+t('Classroom demo · SMS|अभ्यास · एसएमएस|सराव · एसएमएस')+'</span></div><p>'+t('A message threatens to block your bank account and asks for your OTP.|एक संदेश में बैंक खाता बंद करने की धमकी देकर OTP माँगा जाता है।|संदेशात बँक खाते बंद करण्याची धमकी देऊन OTP मागितला जातो.')+'</p><div class="hint">'+t('This is an example of banking phishing by SMS. Keep your code private and check your bank’s app.|यह एसएमएस से बैंकिंग फ़िशिंग का उदाहरण है। अपना कोड न बताएँ और बैंक के ऐप में जाँचें।|हे एसएमएसद्वारे बँकिंग फिशिंगचे उदाहरण आहे. कोड सांगू नका आणि बँकेच्या ॲपमध्ये तपासा.')+'</div>'+link('learn','book','See the warning signs|चेतावनी के संकेत देखें|धोक्याची चिन्हे पाहा');
- pop.innerHTML='<div class="stack"><div class="split"><h2 id="dialogtitle">'+t(h)+'</h2><button data-do="dismiss" class="close" aria-label="'+t(closeLabel)+'">'+icon('close')+'</button></div>'+body+'</div>';
- pop.setAttribute('aria-labelledby','dialogtitle');if(!pop.open)pop.showModal();
+const api=document.documentElement.dataset.backend==='local';
+const historyKey='phishguard.scans.v1',settingsKey='phishguard.interval',quizKey='phishguard.quiz.v1';
+function stored(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+let records=[],remember=true;
+let seconds=Number(stored(settingsKey,5));if(![3,5,10,30].includes(seconds))seconds=5;
+const sourceLabels={
+ text:'Message|संदेश|संदेश',url:'URL',email:'Email|ईमेल|ईमेल',sms:'SMS',call:'Call transcript|कॉल का टेक्स्ट|कॉलचा मजकूर',upi:'UPI',image:'Image|चित्र|चित्र',file:'File|फ़ाइल|फाइल',pdf:'PDF',apk:'APK',screen:'Screen|स्क्रीन|स्क्रीन',qr:'QR'
+};
+const kindNames={
+ neutral:'No strong indicators|कोई स्पष्ट संकेत नहीं|ठळक संकेत नाहीत',credential:'Credential phishing|पासवर्ड की चोरी|पासवर्ड चोरी',payment:'Payment scam|भुगतान धोखा|पेमेंट फसवणूक',reward:'Prize scam|इनाम का झांसा|बक्षिसाचे आमिष',arrest:'Digital arrest scam|डिजिटल अरेस्ट धोखा|डिजिटल अटक फसवणूक',support:'Fake tech support|नकली तकनीकी सहायता|बनावट तांत्रिक मदत',url:'URL phishing|लिंक फ़िशिंग|लिंक फिशिंग',apk:'Risky app|जोखिम भरा ऐप|धोकादायक ॲप',file:'Suspicious file|संदिग्ध फ़ाइल|संशयास्पद फाइल',suspect:'Suspicious request|संदिग्ध अनुरोध|संशयास्पद विनंती'
+};
+const reasonNames={
+ secrets:'Sensitive code or password mentioned|कोड या पासवर्ड का उल्लेख|कोड किंवा पासवर्डचा उल्लेख',
+ danger:'A request appears alongside sensitive credentials|गोपनीय जानकारी माँगने का संकेत|गोपनीय माहिती मागण्याचा संकेत',
+ pressure:'Urgency, deadline or account threat|जल्दबाज़ी या खाता बंद करने की धमकी|घाई किंवा खाते बंद करण्याची धमकी',
+ request:'Request to take action|कार्रवाई का अनुरोध|कृतीची विनंती',
+ money:'Request involving money|पैसों से जुड़ा अनुरोध|पैशांशी संबंधित विनंती',
+ prize:'Promise of a prize|इनाम का वादा|बक्षिसाचे आश्वासन',
+ fraud:'Payment or offer needs verification|भुगतान या प्रस्ताव की पुष्टि करें|पेमेंट किंवा ऑफर तपासा',
+ tech:'Remote access or technical support pressure|रिमोट एक्सेस या सहायता का दबाव|दूरस्थ प्रवेश किंवा मदतीसाठी दबाव',
+ strange:'Unusual or misleading address|असामान्य या भ्रामक पता|असामान्य किंवा दिशाभूल करणारा पत्ता',
+ short:'A short link conceals the destination|छोटी लिंक असली पता छिपाती है|छोटी लिंक मूळ पत्ता लपवते',
+ plain:'Unencrypted HTTP link|असुरक्षित HTTP लिंक|असुरक्षित HTTP लिंक',
+ linkrequest:'Link combined with a request or warning|लिंक के साथ अनुरोध या चेतावनी|लिंकसोबत विनंती किंवा इशारा',
+ referral:'Urgent account action|खाते पर तुरंत कार्रवाई|खात्यासाठी त्वरित कृती',
+ model:'Language resembles phishing examples in the model|भाषा मॉडल के फ़िशिंग उदाहरणों जैसी है|भाषा मॉडेलमधील फिशिंग उदाहरणांसारखी आहे',
+ redirection:'Call forwarding request|कॉल फ़ॉरवर्ड का अनुरोध|कॉल वळवण्याची विनंती',
+ upi:'UPI payment link. Check the payee and amount|UPI भुगतान लिंक। प्राप्तकर्ता और राशि जाँचें|UPI पेमेंट लिंक. प्राप्तकर्ता व रक्कम तपासा',
+ arrest:'Threat of arrest or impersonation|गिरफ्तारी की धमकी|अटकेची धमकी',
+ executable:'Executable or script detected|प्रोग्राम या स्क्रिप्ट मिली|प्रोग्राम किंवा स्क्रिप्ट आढळली',
+ archive:'Potentially risky archive entry|संग्रह में संदिग्ध फ़ाइल|संग्रहात संशयास्पद फाइल',
+ active:'Active document content|दस्तावेज़ में सक्रिय सामग्री|दस्तऐवजात सक्रिय सामग्री',
+ mismatch:'Name and file format differ|नाम और फ़ाइल प्रकार अलग हैं|नाव आणि फाइल प्रकार वेगळे आहेत',
+ permissions:'Sensitive Android permissions|संवेदनशील Android अनुमतियाँ|संवेदनशील Android परवानग्या',
+ partial:'Limited review. Some contents were not analyzed.|सीमित जाँच। कुछ सामग्री नहीं जाँची गई।|मर्यादित तपासणी. काही मजकूर तपासलेला नाही.'
+};
+const kindIcon={bank:'bank',credential:'lock',payment:'pulse',reward:'flag',support:'phone',arrest:'phone',url:'link',email:'mail',sms:'sms',call:'phone',qr:'qr',file:'file',apk:'apk',neutral:'shield',suspect:'warning'};
+const basic=['email','sms','call','qr','bank','file'];
+const nameOf=k=>t(kindNames[k]||types[basic.indexOf(k)]?.[1]||kindNames.suspect);
+const risky=r=>r.score>=50, restricted=r=>r.reasons.includes('partial');
+const grade=r=>t(r.score>=75?'High risk|उच्च जोखिम|जास्त धोका':risky(r)?'Review|जाँचें|तपासा':restricted(r)?'Limited|सीमित|मर्यादित':'Low signal|कम संकेत|कमी संकेत');
+const when=r=>new Date(r.time).toLocaleString(lang+'-IN',{dateStyle:'medium',timeStyle:'short'});
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const privacy='Only scan summaries are saved, up to 500 per browser. Messages, filenames and screenshots are excluded.|ब्राउज़र के लिए केवल 500 जाँचों का सार सहेजा जाता है। संदेश, फ़ाइल नाम और स्क्रीनशॉट शामिल नहीं हैं।|प्रत्येक ब्राउझरसाठी फक्त ५०० तपासण्यांचे सार जतन होते. संदेश, फाइलची नावे आणि स्क्रीनशॉट जतन होत नाहीत.';
+const storeText=()=>t(!remember?'History unavailable|इतिहास उपलब्ध नहीं|इतिहास उपलब्ध नाही':api?'Local API · SQLite|स्थानीय API · SQLite|स्थानिक API · SQLite':'Browser storage|ब्राउज़र स्टोरेज|ब्राउझर संचय');
+async function request(route,method='GET',data){
+ const res=await fetch('/api/'+route,{method,headers:{'X-PhishGuard':'1','Content-Type':'application/json'},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(10000)});
+ if(!res.ok)throw Error(t('Local API unavailable. Check the server and cookies.|स्थानीय API उपलब्ध नहीं। सर्वर और कुकी जाँचें।|स्थानिक API उपलब्ध नाही. सर्व्हर आणि कुकी तपासा.'));
+ return res.json()
 }
+function cleanRecords(arr){
+ if(!Array.isArray(arr))return [];
+ return arr.filter(r=>PhishEngine.valid(r)&&Number.isSafeInteger(r.id)).slice(0,500).map(({id,time,score,reasons,tags,kind,source})=>({id,time,score,reasons,tags,kind,source}))
+}
+async function syncHistory(){
+ try{records=cleanRecords(api?await request('history'):stored(historyKey,[]));if(api)remember=true}
+ catch{remember=false}
+ refreshData()
+}
+async function keep(input){
+ let row;
+ if(api)row=await request('scan','POST',input);
+ else{
+  row={...PhishEngine.analyze(input),id:Date.now()*1000+crypto.getRandomValues(new Uint16Array(1))[0]%1000};
+  if(remember)records=cleanRecords(stored(historyKey,records))
+ }
+ if(!PhishEngine.valid(row))throw Error('Invalid result');
+ records=[row,...records.filter(r=>r.id!==row.id)].slice(0,500);
+ if(!api)remember=put(historyKey,records);else remember=true;
+ refreshData();return row
+}
+function refreshData(){
+ if(['overview','analytics','history'].includes(route())&&!document.body.classList.contains('menu-open'))render();
+ const st=$('#storage');if(st)st.textContent=storeText()
+}
+window.addEventListener('storage',e=>{if(e.key===historyKey&&!api)syncHistory()});
+const emptyMessage='No alerts yet|अभी कोई चेतावनी नहीं|अद्याप सूचना नाहीत';
+const scanText='Scan now|अभी जाँचें|आता तपासा';
+function unfilled(){
+ return '<div class="noAlerts"><span class="mark">'+icon('shield')+'</span><b>'+t(emptyMessage)+'</b>'+link('quick','scan',scanText,'small outline')+'</div>'
+}
+function rowsFor(list){
+ return list.map((r,i)=>`<button class="alertRow reactive" data-do="record:${r.id}"><span class="disc ${palette[i%3]}">${icon(kindIcon[r.kind])}</span><span>${nameOf(r.kind)}<small>${t(sourceLabels[r.source])} · ${when(r)}</small></span><em class="${r.score>=75?'':risky(r)?'mid':'low'}">${grade(r)}</em></button>`).join('')
+}
+function alertRows(){return rowsFor(records.filter(risky).slice(0,3))||unfilled()}
+let onlyAlerts=false;
+function historyPage(){
+ const rows=onlyAlerts?records.filter(risky):records;
+ return `<div class="split"><div class="tabs">${[allText,'Alerts only|केवल चेतावनी|केवळ सूचना'].map((s,i)=>'<button class="btn small" data-do="filterHistory:'+i+'" aria-pressed="'+(onlyAlerts===!!i)+'">'+t(s)+'</button>').join('')}</div><div class="links">${records.length?btn('export','save','Export CSV|CSV डाउनलोड|CSV निर्यात','outline small')+btn('clearHistory','trash','Clear history|इतिहास मिटाएँ|इतिहास पुसा','outline small'):''}</div></div>
+ <section class="card"><div class="split"><h2>${rows.length} ${t('results|परिणाम|निकाल')}</h2><span class="chip" id="storage">${storeText()}</span></div><div class="rows">${rowsFor(rows)||unfilled()}</div></section>${notes(privacy)}`
+}
+function exportHistory(){
+ const csv=['UTC,Source,Risk score,Category,Other categories,Reasons',...records.filter(r=>!onlyAlerts||risky(r)).map(r=>[new Date(r.time).toISOString(),r.source,r.score,r.kind,r.tags.join(' '),r.reasons.join(' ')].join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='phishguard-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function selected(i){
+ const from=period(i),to=period(i+1);from.setHours(0,0,0,0);to.setHours(0,0,0,0);
+ return records.filter(r=>r.time>=from&&r.time<to)
+}
+function series(i){
+ const end=period(i);end.setMonth(end.getMonth()+1,0);
+ const data=Array([24,7,end.getDate()][unit]).fill(0);
+ for(const r of selected(i).filter(risky)){const d=new Date(r.time);data[[d.getHours(),(d.getDay()+6)%7,d.getDate()-1][unit]]++}
+ return data
+}
+function ticks(){
+ const current=series(index),before=series(index-1);
+ while(current.length<before.length)current.push(0);
+ return [current,before]
+}
+const scale=data=>Math.max(4,4*Math.ceil(Math.max(...data.flat())/4));
+function ranked(){
+ const map=new Map([['email',0],['sms',0],['qr',0]]);
+ for(const r of selected(index).filter(risky))map.set(r.kind,(map.get(r.kind)||0)+1);
+ return [...map].sort((a,b)=>b[1]-a[1])
+}
+function categories(){
+ const pairs=ranked(),sum=pairs.reduce((n,p)=>n+p[1],0);
+ return pairs.slice(0,3).map(([k,n],i)=>{
+ const share=sum?Math.round(n*100/sum):0;
+ return `<button class="typeCard reactive" data-do="type:${i}"><span class="typeTop"><span class="disc ${palette[i]}">${icon(kindIcon[k])}</span><strong>${nameOf(k)}</strong>${icon('upRight')}</span>
+ <span class="metrics"><b>${n}</b>${t('alerts|चेतावनियाँ|सूचना')}<em>${share}%</em></span><span class="dots" aria-hidden="true">${Array.from({length:48},(_,j)=>'<i class="'+(j<Math.round(share*.48)?'gold':'')+'" style="--j:'+j+'"></i>').join('')}</span></button>`
+ }).join('')
+}
+function stats(){
+ const arr=selected(index),counts=[arr.length,arr.filter(risky).length,arr.filter(r=>r.source==='screen').length];
+ return '<div class="stats">'+[['scan','Scans|जाँच|तपासण्या'],['warning','Alerts|चेतावनियाँ|सूचना'],['display','Screen scans|स्क्रीन जाँच|स्क्रीन तपासण्या']].map(([k,s],i)=>'<div class="stat"><div class="mark">'+icon(k)+'</div><div><span>'+t(s)+'</span><b>'+counts[i]+'</b></div></div>').join('')+'</div>'
+}
+function analytics(){
+ const arr=ranked().filter(p=>p[1]);
+ return '<div class="statsZone">'+stats()+'</div><div class="activity"><div class="split heading"><h2>'+t(activityText)+'</h2><div class="units">'+units.map((x,i)=>'<button data-do="unit:'+i+'" aria-pressed="'+(unit===i)+'">'+t(x)+'</button>').join('')+'</div></div>'+visual()+'</div><div class="typeGrid">'+categories()+'</div><div class="allKinds">'+arr.map(([k,n])=>'<span class="chip">'+nameOf(k)+' · '+n+'</span> ').join('')+'</div><div class="links">'+link('history','history')+link('quick','scan')+'</div>'
+}
+
+const unreadable='No readable text or QR code. Try a clearer image or paste the text.|टेक्स्ट या QR कोड नहीं मिला। साफ़ चित्र या टेक्स्ट दें।|मजकूर किंवा QR कोड सापडला नाही. स्पष्ट चित्र किंवा मजकूर द्या.';
+const limited='This format could not be read fully. Try plain text or a screenshot.|पूरी फ़ाइल पढ़ी नहीं जा सकी। टेक्स्ट या स्क्रीनशॉट दें।|पूर्ण फाइल वाचता आली नाही. मजकूर किंवा स्क्रीनशॉट द्या.';
+let workerPromise,ocrLang='',chain=Promise.resolve();
+function ocr(canvas){
+ const task=chain.then(async()=>{
+  const locale=lang==='en'?'eng':lang==='hi'?'eng+hin':'eng+mar';
+  if(ocrLang!==locale&&workerPromise){await (await workerPromise).terminate();workerPromise=null}
+  ocrLang=locale;
+  if(!workerPromise){
+   const url=name=>new URL(name,location.href).href;
+   workerPromise=Tesseract.createWorker(locale,1,{workerPath:url('worker.min.js'),corePath:url('tesseract-core-lstm.wasm.js'),langPath:url('.'),workerBlobURL:false,cacheMethod:'none',errorHandler:()=>{}})
+  }
+  const worker=await workerPromise;
+  const result=await worker.recognize(canvas);
+  return result.data.text.trim()
+ });
+ chain=task.catch(()=>{workerPromise=null});
+ return task
+}
+function fit(image,w,h){
+ if(!w||!h||w*h>42000000)throw Error(t(limited));
+ const scale=Math.min(1,2048/Math.max(w,h),Math.sqrt(2600000/(w*h)));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);return canvas
+}
+async function picture(canvas){
+ const {width:w,height:h}=canvas,ctx=canvas.getContext('2d',{willReadFrequently:true}),pixels=ctx.getImageData(0,0,w,h);
+ const qr=jsQR(pixels.data,w,h,{inversionAttempts:'attemptBoth'})?.data||'';
+ let text='',partial=false;
+ try{text=await ocr(canvas)}catch{if(!qr)throw Error(t('Text reader failed. Reopen the website and try again.|टेक्स्ट रीडर नहीं चला। वेबसाइट दोबारा खोलें।|मजकूर वाचता आला नाही. वेबसाइट पुन्हा उघडा.'));partial=true}
+ return {text:(qr+'\n'+text).trim(),qr:!!qr,partial}
+}
+async function pdfRead(bytes){
+ const pdf=await import('./pdf.min.mjs');
+ pdf.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.min.mjs',location.href).href;
+ const task=pdf.getDocument({data:bytes,isEvalSupported:false,enableXfa:false,useWasm:false,maxImageSize:8000000,stopAtErrors:true});
+ let text='',qr=false,partial=false;
+ try{
+  const doc=await task.promise;partial=doc.numPages>8;
+  for(let i=1;i<=Math.min(doc.numPages,8);i++){
+   const page=await doc.getPage(i);
+   const content=await page.getTextContent();
+   const words=content.items.map(x=>x.str||'').join(' ').trim();
+   const links=(await page.getAnnotations()).map(a=>a.url).filter(Boolean).join(' ');
+   text+='\n'+words+' '+links;
+   const size=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(2,1500/Math.max(size.width,size.height))});
+   const can=document.createElement('canvas');can.width=vp.width;can.height=vp.height;
+   const context=can.getContext('2d',{willReadFrequently:true});
+   await page.render({canvasContext:context,viewport:vp}).promise;
+   if(!words){
+    const result=await picture(can);text+='\n'+result.text;qr||=result.qr;partial||=result.partial||!result.text
+   }else{
+    const q=jsQR(context.getImageData(0,0,can.width,can.height).data,can.width,can.height);
+    if(q){text+='\n'+q.data;qr=true}
+   }
+   page.cleanup();
+   if(text.length>60000){partial=true;break}
+  }
+  return {text:text.trim(),partial,qr}
+ }finally{await task.destroy()}
+}
+const riskyExt=/\.(exe|scr|js|com|vbs|ps1|hta|bat|cmd|msi|lnk|jar|dll|reg|iso|sh)$/i;
+function archive(bytes,apk,flags){
+ let total=0,entries=0;
+ const files=fflate.unzipSync(bytes,{filter:f=>{
+  if(++entries>1200)throw Error(t(limited));
+  if((riskyExt.test(f.name)&&!apk)||/(?:^|\/)\.\.\/|\.(apk|zip)$/i.test(f.name))flags.add('archive');
+  if(/vbaproject\.bin/i.test(f.name))flags.add('active');
+  if(!/^(?:word\/document.xml|AndroidManifest.xml)$/i.test(f.name)||f.originalSize>1000000||f.originalSize>150*f.size||((total+=f.originalSize)>1800000))return false;
+  return true
+ }});
+ const manifest=files['AndroidManifest.xml'],doc=files['word/document.xml'];
+ if(manifest){
+  const body=new TextDecoder('latin1').decode(manifest).replaceAll('\0','');
+  if(/READ_SMS|RECEIVE_SMS|SEND_SMS|BIND_ACCESSIBILITY_SERVICE|SYSTEM_ALERT_WINDOW|READ_CALL_LOG/.test(body))flags.add('permissions')
+ }
+ if(doc)return new TextDecoder().decode(doc).replace(/<[^>]{0,3000}>/g,' ').replace(/&amp;/g,'&');
+ return ''
+}
+async function fileInput(file){
+ if(!file||!file.size)throw Error(t('Choose a nonempty file.|फ़ाइल चुनें।|फाइल निवडा.'));
+ if(file.size>10*1024*1024)throw Error(t('Maximum file size is 10 MB.|अधिकतम आकार 10 MB है।|कमाल आकार 10 MB आहे.'));
+ const name=file.name.toLowerCase(),bytes=new Uint8Array(await file.arrayBuffer()),header=Array.from(bytes.slice(0,8),b=>b.toString(16).padStart(2,'0')).join('');
+ const flags=new Set();let source='file',text='',qr=false;
+ const isImage=/^(89504e47|ffd8ff|47494638|424d)/.test(header)||(header.startsWith('52494646')&&new TextDecoder().decode(bytes.slice(8,12))==='WEBP');
+ const isPdf=header.startsWith('25504446'),isZip=header.startsWith('504b0304');
+ if(/\.(?:png|jpg|jpeg|gif|bmp|webp)$/.test(name)&&!isImage||name.endsWith('.pdf')&&!isPdf||/\.(?:docx|apk|zip)$/.test(name)&&!isZip||/[\u202a-\u202e]/.test(name))flags.add('mismatch');
+ if(header.startsWith('4d5a')||header.startsWith('7f454c46')||riskyExt.test(name)){flags.add('executable');flags.add('partial')}
+ else if(isImage){
+  source='image';
+  const bitmap=await createImageBitmap(file);let canvas;
+  try{canvas=fit(bitmap,bitmap.width,bitmap.height)}finally{bitmap.close()}
+  const out=await picture(canvas);text=out.text;qr=out.qr;if(out.partial)flags.add('partial')
+ }else if(isPdf){
+  source='pdf';
+  if(/\/(?:JavaScript|OpenAction|Launch|EmbeddedFile)\b/.test(new TextDecoder('latin1').decode(bytes)))flags.add('active');
+  try{const out=await pdfRead(bytes);text=out.text;qr=out.qr;if(out.partial)flags.add('partial')}catch{if(!flags.size)throw Error(t(limited));flags.add('partial')}
+ }else if(isZip){
+  source=name.endsWith('.apk')?'apk':'file';flags.add('partial');
+  try{text=archive(bytes,source==='apk',flags)}catch{throw Error(t(limited))}
+ }else if(/\.(?:txt|csv|md|log|eml|html?|json|xml|url|sms)$/.test(name)||file.type.startsWith('text/')){
+  text=new TextDecoder().decode(bytes.slice(0,240001)).trim();
+  if(bytes.length>240000||/\.(eml|html?)$/.test(name))flags.add('partial');
+  if(name.endsWith('.eml'))source='email';
+  if(/<script|<iframe/i.test(text))flags.add('active')
+ }else if(!flags.size)throw Error(t(limited));
+ if(!text&&!flags.size)throw Error(t(unreadable));
+ if(text.length>60000)flags.add('partial');
+ return {source,text:text.slice(0,60000),flags:[...flags],qr}
+}
+
+const monitorText='Screen monitoring|स्क्रीन की निगरानी|स्क्रीन निरीक्षण';
+const startText='Start monitoring|निगरानी शुरू करें|निरीक्षण सुरू करा';
+const stopText='Stop sharing|साझा करना बंद करें|शेअर करणे थांबवा';
+const demoName='Run demo|डेमो चलाएँ|डेमो पाहा';
+const closeText='Clear|साफ़ करें|साफ करा';
+const clearName='Clear history|इतिहास मिटाएँ|इतिहास पुसा';
+const caution='These are risk indicators. A low score cannot rule out a scam. Verify unexpected requests independently.|ये जोखिम के संकेत हैं। कम स्कोर पर भी धोखा हो सकता है। अनुरोध अलग से जाँचें।|हे जोखमीचे संकेत आहेत. कमी गुण असले तरी फसवणूक शक्य आहे. विनंती स्वतंत्रपणे तपासा.';
+const description='The English text model and multilingual rules check for warning signs. Links are never opened.|अंग्रेज़ी मॉडल और बहुभाषी नियम जोखिम के संकेत जाँचते हैं। लिंक नहीं खोले जाते।|इंग्रजी मॉडेल व बहुभाषिक नियम धोक्याची चिन्हे तपासतात. लिंक उघडल्या जात नाहीत.';
+const localText=()=>t(api?'Local server|स्थानीय सर्वर|स्थानिक सर्व्हर':'On device|इस डिवाइस पर|या डिव्हाइसवर');
+const readScope=()=>t(api?'Extracted text is checked by the local API on this computer.|निकाले गए टेक्स्ट की जाँच इस कंप्यूटर की स्थानीय API करती है।|मजकूर याच संगणकाच्या स्थानिक API वर तपासला जातो.':'Analysis stays in this browser.|जाँच इसी ब्राउज़र में होती है।|तपासणी याच ब्राउझरमध्ये होते.');
+function report(r){
+ const rec=restricted(r)&&!risky(r)?t('Limited scan|सीमित जाँच|मर्यादित तपासणी'):nameOf(r.kind);
+ const byTopic={file:'file',apk:'file',bank:'lock',credential:'lock',payment:'pulse',url:'link',qr:'link'}; const advice=r.kind==='arrest'||r.kind==='call'?'Hang up and verify through an official number.|कॉल काटें और आधिकारिक नंबर से पुष्टि करें।|कॉल बंद करा आणि अधिकृत क्रमांकावरून खात्री करा.':prevent.find(([key])=>key===(byTopic[r.kind]||'phone'))[2];
+ return `<section class="card stack result" aria-live="polite"><div class="split"><span class="chip">${t(sourceLabels[r.source])} · ${when(r)}</span><small>${remember?storeText():t('Could not save|सहेज नहीं सके|जतन झाले नाही')}</small></div>
+ <div class="row"><strong class="gauge ${risky(r)?'warn':''}" style="--percent:${r.score}%">${r.score}</strong><div><p class="mini">${grade(r)} · ${t('Risk score out of 100|जोखिम अंक 100 में से|जोखीम गुण १०० पैकी')}</p><h2>${rec}</h2></div></div>
+ ${r.tags.length>1?'<div class="links">'+r.tags.slice(1).map(k=>'<span class="chip">'+nameOf(k)+'</span>').join('')+'</div>':''}
+ ${r.reasons.length?'<ul>'+r.reasons.map(k=>'<li>'+t(reasonNames[k])+'</li>').join('')+'</ul>':''}
+ ${risky(r)?'<div class="hint">'+t(advice)+'</div>':''}
+ <p class="mini">${t(caution)}</p><div class="links">${link('prevent','shield',null,'small outline')}${link('history','history',null,'small outline')}</div></section>`
+}
+function detail(i){
+ const [k]=ranked()[i],r=selected(index).find(row=>row.kind===k&&risky(row));
+ if(r)return openPanel(nameOf(k),report(r));
+ const j=basic.indexOf(k);
+ openPanel(nameOf(k),'<p>'+t(types[j][2])+'</p>'+link('types','tiles')+link('learn','book'))
+}
+const draft={quick:'',extract:''},scanned={quick:null,extract:null},errors={quick:'',extract:''};
+let channel='text',file=null,working='',showSample=false;
+const textLabel='Paste a message, link or transcript|संदेश, लिंक या बातचीत पेस्ट करें|संदेश, लिंक किंवा संभाषण पेस्ट करा';
+const scanFileText='Extract & scan|निकालें और जाँचें|मजकूर काढा आणि तपासा';
+function scanner(id){
+ const files=id==='extract',last=scanned[id];
+ const field=files?`<label class="drop" for="inputFile">${icon('extract')}<b>${esc(file?.name||t('Choose a file or drop it here|फ़ाइल चुनें या यहाँ छोड़ें|फाइल निवडा किंवा येथे सोडा'))}</b>
+ <small>PNG · JPG · WEBP · PDF · TXT · EML · DOCX · ZIP · APK · 10 MB</small><input id="inputFile" type="file"></label>
+ <p class="mini">${t('Reads text, links and QR codes. PDFs up to 8 pages. Archive, APK and program checks are limited to selected indicators. This is not an antivirus scan.|टेक्स्ट, लिंक और QR कोड पढ़ता है। PDF के 8 पेज तक। ZIP, APK और प्रोग्राम की सीमित जाँच। यह एंटीवायरस नहीं है।|मजकूर, लिंक व QR कोड वाचतो. PDF ची ८ पाने. ZIP, APK व प्रोग्रामची मर्यादित तपासणी. हे अँटिव्हायरस नाही.')}</p>`
+ :`<div class="tabs">${PhishEngine.sources.slice(0,6).map(k=>'<button class="btn small" aria-pressed="'+(k===channel)+'" data-do="channel:'+k+'">'+t(sourceLabels[k])+'</button>').join('')}</div>
+ <label for="message">${t(textLabel)}</label><textarea id="message" ${working?'disabled':''} rows="7" maxlength="60000" autocomplete="off" spellcheck="false" placeholder="${t('Remove real passwords and one-time codes first.|असली पासवर्ड और OTP पहले हटा दें।|खरे पासवर्ड व OTP आधी काढून टाका.')}">${esc(draft.quick)}</textarea>`;
+ return `<div class="practice"><section class="card stack"><div class="split">${title(files?'extract':'scan',files?scanFileText:"Scan text or a link|टेक्स्ट या लिंक जाँचें|मजकूर किंवा लिंक तपासा")}<span id="storage" class="chip">${storeText()}</span></div>
+ ${field}<div class="links"><button class="btn" data-do="submitScan" ${working?'disabled':''}>${icon('scan')}${t(working?'Analyzing…|जाँच जारी है…|तपासत आहे…':files?scanFileText:scanText)}</button>${btn('resetScan','trash',closeText,'small outline')}</div>
+ ${errors[id]?'<p class="failure" role="alert">'+esc(errors[id])+'</p>':''}
+ <p class="mini">${readScope()} ${t(privacy)}</p></section><div class="stack">
+ ${working===id?'<div class="card row"><span class="spinner"></span>'+t('Checking for warning signs…|खतरे के संकेत जाँच रहे हैं…|धोक्याची चिन्हे तपासत आहे…')+'</div>':last?report(last):'<section class="card stack">'+title('shield','Scan results|जाँच के नतीजे|तपासणीचा निकाल')+'<p>'+t(description)+'</p><p>'+t(caution)+'</p><div class="links">'+btn('demo','play',demoName,'small outline')+link('learn','book',null,'small outline')+'</div></section>'}
+ ${files&&draft.extract?'<details class="card"><summary>'+icon('file')+t('Extracted text|निकाला गया टेक्स्ट|काढलेला मजकूर')+icon('plus')+'</summary><pre>'+esc(draft.extract)+'</pre></details>':''}</div></div>`
+}
+async function submitScan(){
+ if(working)return;
+ const id=route(),item=file;working=id;errors[id]='';scanned[id]=null;if(id==='extract')draft.extract='';render();
+ try{
+  if(id==='quick'&&!draft.quick.trim())throw Error(t(textLabel));
+  const input=id==='quick'?{source:channel,text:draft.quick.trim()}:await fileInput(item);
+  if(input.source==='url'&&!/^(?:https?:\/\/|www\.|[a-z0-9-]+\.)\S+/i.test(input.text))throw Error(t('Enter a URL or switch to Message.|URL दें या संदेश चुनें।|URL द्या किंवा संदेश निवडा.'));
+  const result=await keep(input);
+  if(id==='extract')draft.extract=input.text;
+  scanned[id]=result;
+ }catch(e){errors[id]=e.name==='Error'?e.message:t(limited)}
+ finally{working='';if(['quick','extract'].includes(route()))render()}
+}
+function choose(f){
+ if(working||!f)return;
+ file=f;scanned.extract=null;errors.extract=draft.extract='';render()
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='message'){draft.quick=e.target.value;if(scanned.quick){scanned.quick=null;const sel=e.target.selectionStart;render();$('#message').focus();$('#message').setSelectionRange(sel,sel)}errors.quick='';$('.failure')?.remove()}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='inputFile')choose(e.target.files[0]);
+ if(e.target.id==='frequency'){seconds=Number(e.target.value);put(settingsKey,seconds);if(!pop.open)render()}
+});
+document.addEventListener('dragover',e=>{if(route()==='extract')e.preventDefault()});
+document.addEventListener('drop',e=>{if(route()==='extract'){e.preventDefault();choose(e.dataTransfer.files[0])}});
+document.addEventListener('paste',e=>{if(route()==='extract'&&!pop.open&&e.clipboardData.files.length){e.preventDefault();choose(e.clipboardData.files[0])}});
+function frequency(){
+ return '<label class="row">'+t('Scan interval in seconds|जाँच अंतराल सेकंड में|तपासणी अंतर सेकंदांत')+'<select id="frequency">'+[3,5,10,30].map(v=>'<option '+(v===seconds?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+}
+function settingsPanel(){
+ return '<section class="card stack">'+title('display',monitorText)+frequency()+'<div class="links">'+btn('monitor','display',monitorText,'outline small')+'<span class="chip">'+storeText()+'</span></div><p>'+readScope()+' '+t(privacy)+'</p></section>'
+}
+function demo(){
+ const result=PhishEngine.analyze({source:'sms',text:'Urgent! Your bank account will be blocked. Reply with your OTP now.'});
+ openPanel(t('Sample scan|नमूना जाँच|नमुना तपासणी'),'<p>'+t('A sample SMS asks for an OTP to prevent a bank account block. This example is excluded from history.|एक नमूना संदेश खाता बंद होने से बचाने के लिए OTP माँगता है। इसे सहेजा नहीं जाता।|नमुना संदेश खाते बंद होऊ नये म्हणून OTP मागतो. तो जतन होत नाही.')+'</p>'+report(result)+link('quick','scan'))
+}
+function restoreQuiz(){
+ const q=stored(quizKey,null);if(!q||!Array.isArray(q.answers)||q.answers.length>quiz.length||!q.answers.every((n,i)=>Number.isInteger(n)&&n>=0&&n<quiz[i].length-3)||![q.answers.length,q.answers.length-1].includes(q.question)||q.question<0)return;
+ question=q.question;answers=q.answers
+}
+async function act(a,f,n){
+ switch(a){
+  case 'channel':if(!working){channel=f;scanned.quick=null;errors.quick='';render()}break;
+  case 'submitScan':await submitScan();break;
+  case 'resetScan':if(!working){const id=route();scanned[id]=null;draft[id]=errors[id]='';if(id==='extract')file=null;render()}break;
+  case 'record':{const r=records.find(r=>r.id===n);if(r)openPanel(label('history'),report(r));break}
+  case 'filterHistory':onlyAlerts=!!n;render();break;
+  case 'export':exportHistory();break;
+  case 'clearHistory':openPanel(t(clearName),' <p>'+t('Permanently delete all scan summaries for this browser?|इस ब्राउज़र का जाँच इतिहास हमेशा के लिए मिटाएँ?|या ब्राउझरचा तपासणी इतिहास कायमचा पुसायचा?')+'</p>'+btn('confirmClear','trash',clearName)+btn('dismiss','close',closeLabel,'outline'));break;
+  case 'confirmClear':
+   try{
+    if(api)await request('history','DELETE');else localStorage.removeItem(historyKey);$('#notice').hidden=true;
+    records=[];scanned.quick=scanned.extract=null;pop.close();render()
+   }catch{openPanel(t(clearName),'<p>'+t('Could not delete. Try again.|मिटा नहीं सके। फिर प्रयास करें।|पुसता आले नाही. पुन्हा प्रयत्न करा.')+'</p>')}
+   break;
+  case 'monitor':monitorDialog();break;
+  case 'begin':await begin();break;
+  case 'end':end();if(pop.open)pop.close();break;
+  case 'hide':$('#notice').hidden=true;break;
+  case 'demo':demo();break
+ }
+}
+
+
+let live=null,starting=false,monitorNote='',monitorError='';
+const monitorLabel=()=>live?stopText:monitorText;
+function liveInfo(){
+ const bar=$('#live');
+ bar.hidden=!live;
+ if(live)bar.innerHTML='<div class="row">'+icon('display')+'<span>'+esc(monitorNote)+'</span></div>'+btn('end','stop',stopText,'small');
+}
+function monitorDialog(){
+ const available=!!navigator.mediaDevices?.getDisplayMedia&&window.isSecureContext;
+ const explain='Choose one tab, window or screen. Text and QR codes in the shared view are checked while this page stays open. Hide private content first. No audio is requested. Stop sharing at any time.';
+ const desc=t(explain+'|एक टैब, विंडो या स्क्रीन चुनें। पेज खुला रहने तक टेक्स्ट और QR कोड की जाँच होगी। निजी जानकारी पहले छिपाएँ। ऑडियो नहीं लिया जाता। कभी भी रोक सकते हैं।|एक टॅब, विंडो किंवा स्क्रीन निवडा. हे पृष्ठ उघडे असेपर्यंत मजकूर आणि QR कोड तपासले जातील. खाजगी माहिती आधी लपवा. आवाज घेतला जात नाही. कधीही थांबवता येते.');
+ openPanel(t(monitorText),'<p>'+desc+'</p><p class="mini">'+readScope()+' '+t(privacy)+'</p>'+frequency()+
+ (monitorError?'<p class="failure" role="alert">'+esc(monitorError)+'</p>':'')+
+ (live?btn('end','stop',stopText):available?btn('begin','play',startText):'<div class="hint">'+t('Screen sharing is unavailable here. Open the site in desktop Chrome or Edge using HTTPS or localhost, or scan a screenshot.|यहाँ स्क्रीन शेयर उपलब्ध नहीं है। डेस्कटॉप Chrome या Edge में HTTPS या localhost खोलें या स्क्रीनशॉट जाँचें।|येथे स्क्रीन शेअर करता येत नाही. संगणकावर Chrome किंवा Edge मध्ये HTTPS किंवा localhost उघडा किंवा स्क्रीनशॉट तपासा.')+'</div>')+
+ '<div class="links">'+btn('demo','demo',demoName,'small outline')+link('extract','photo',null,'small outline')+'</div>')
+}
+function end(){
+ const job=live;live=null;
+ if(job){document.title='PhishGuard AI · '+label(route());clearTimeout(job.timer);job.stream.getTracks().forEach(track=>track.stop());job.video.srcObject=null}
+ liveInfo();if(!document.body.classList.contains('menu-open'))sidebar(route());
+ if(pop.open&&pop.querySelector('[data-do="end"]'))pop.close();
+}
+async function begin(){
+ if(live||starting)return;
+ starting=true;monitorError='';
+ const trigger=pop.querySelector('[data-do="begin"]');if(trigger)trigger.disabled=true;
+ let stream;
+ try{
+  stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:1,max:3}},audio:false,selfBrowserSurface:'exclude'});
+  if(!pop.open||!trigger?.isConnected){stream.getTracks().forEach(t=>t.stop());return}
+  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=stream;
+  const job=live={stream,video,count:0,last:'',timer:0};
+  stream.getVideoTracks()[0].addEventListener('ended',()=>{if(live===job)end()},{once:true});
+  pop.close();sidebar(route());monitorNote=t('Starting screen checks…|जाँच शुरू हो रही है…|तपासणी सुरू होत आहे…');liveInfo();
+  await video.play();if(live===job)capture(job)
+ }catch(e){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(live)end();
+  monitorError=t('Sharing did not start. Check browser permissions or select a different window.|साझा करना शुरू नहीं हुआ। अनुमति जाँचें या दूसरी विंडो चुनें।|शेअरिंग सुरू झाले नाही. परवानगी तपासा किंवा दुसरी विंडो निवडा.');
+  if(pop.open||stream)monitorDialog()
+ }finally{starting=false}
+}
+async function capture(job){
+ if(live!==job)return;
+ const v=job.video;
+ try{
+  const canvas=fit(v,v.videoWidth,v.videoHeight),out=await picture(canvas);
+  if(live!==job)return;
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(out.text));
+  if(live!==job)return;
+  const fingerprint=new Uint8Array(digest).join('.');
+  if(!out.text)monitorNote=t('Sharing · no readable text|साझा है · टेक्स्ट नहीं मिला|शेअर सुरू · मजकूर नाही');
+  else if(job.last===fingerprint)monitorNote=t('Sharing · unchanged|साझा है · बदलाव नहीं|शेअर सुरू · बदल नाही');
+  else{
+   const r=await keep({text:out.text.slice(0,60000),source:'screen',qr:out.qr,flags:out.partial||out.text.length>60000?['partial']:[]});
+   if(live!==job)return;
+   job.last=fingerprint;job.count++;
+   monitorNote=t('Sharing|साझा है|शेअर सुरू')+' · '+nameOf(r.kind);
+   if(risky(r)){
+    const notice=$('#notice');notice.hidden=false;
+    notice.innerHTML='<strong>'+icon('warning')+' '+nameOf(r.kind)+' · '+r.score+'/100</strong><div class="links">'+btn('record:'+r.id,'info','Details|विवरण|तपशील','small')+btn('hide','close',closeLabel,'small outline')+'</div>';
+    document.title='⚠ '+nameOf(r.kind)+' · PhishGuard AI'
+   }
+  }
+  monitorNote+=' · '+job.count;
+ }catch{
+  if(live!==job)return;
+  end();monitorError=t('Screen scan failed. Sharing stopped.|स्क्रीन जाँच विफल हुई। साझा करना बंद हुआ।|स्क्रीन तपासणी अयशस्वी. शेअर करणे बंद केले.');
+  if(!pop.open)monitorDialog();return
+ }
+ if(live===job){liveInfo();job.timer=setTimeout(()=>capture(job),seconds*1000)}
+}
+window.addEventListener('pagehide',()=>{if(live)end()});
+
 function openPanel(heading,body){
  popup='custom';
  pop.innerHTML='<div class="stack"><div class="split"><h2 id="dialogtitle">'+heading+'</h2><button data-do="dismiss" class="close" aria-label="'+t(closeLabel)+'">'+icon('close')+'</button></div>'+body+'</div>';
  pop.setAttribute('aria-labelledby','dialogtitle');if(!pop.open)pop.showModal();
 }
-function detail(i,isAlert){
- const c=cases[i],type=types[typeMap[i]];
- openPanel(t(isAlert?c[2]:type[1]),'<div class="row">'+disc(i)+'<span class="chip">'+t(isAlert?type[1]:demoText)+'</span></div><p>'+t(type[2])+'</p><div class="hint">'+t(c[3]).replace(/[\[\]]/g,'')+'</div><p>'+t(c[6][1])+'</p><div class="links"><a href="#learn" data-example="'+i+'" class="btn">'+icon('scan')+t(goText)+'</a>'+link('prevent','shield')+'</div>');
-}
+
 function filter(q){
  const rows=pages.filter(([id,k,name])=>(name+' '+id).toLowerCase().includes(q.trim().toLowerCase()));
  $('#results').innerHTML=rows.map(([id,k])=>navLink('',id,k)).join('')||'<p>'+t('No matching pages|कोई पेज नहीं मिला|पृष्ठ सापडले नाही')+'</p>'
@@ -684,8 +1109,8 @@ function render(){
  sidebar(id);
  const back='<a class="more" href="#overview">'+icon('back')+label('overview')+'</a>';
  $('#main').innerHTML=dash?overview():'<div class="sub stack"><div class="split heading"><h1 tabindex="-1">'+label(id)+'</h1>'+back+'</div>'+page(id)+'</div>';
- if(dash)centerDate();
- if(pop.open && popup!=='custom')modal(popup);
+ if(dash||id==='analytics')centerDate();
+ liveInfo();
 }
 function centerDate(){
  const bar=$('.calendar'),sel=bar.querySelector('[aria-pressed=true]');
@@ -704,7 +1129,7 @@ function adjust(a,n){
  if(a==='date'){index=n;document.querySelectorAll('.date').forEach((el,i)=>el.setAttribute('aria-pressed',i===index));centerDate()}
  if(a==='line'){visible[n]=!visible[n];if(!visible.some(Boolean))visible[1-n]=true}
  $('.graph').innerHTML=graph();
- if(a!=='line')$('.typeGrid').innerHTML=categories();
+ if(a!=='line'){if(route()==='analytics'){render();return}$('.typeGrid').innerHTML=categories();}
  else document.querySelector('[data-do="line:'+n+'"]').focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{
@@ -713,6 +1138,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();const j=Number(plot.getAttribute('aria-valuenow'));
   inspect(plot,e.key==='Home'?0:e.key==='End'?99:j+(e.key==='ArrowLeft'?-1:1));return
  }
+ if(e.target.matches('textarea,input,select'))return;
  if(e.key==='/'&&!pop.open&&!document.body.classList.contains('menu-open')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();search()}
 });
 document.addEventListener('focusin',e=>{if(e.target.matches('.plot'))inspect(e.target,0)});
@@ -784,11 +1210,11 @@ document.addEventListener('click',ev=>{
  const [a,f]=b.dataset.do.split(':'),n=Number(f);
  switch(a){
   case 'unit':case 'date':case 'line':adjust(a,n);return;
-   case 'type':case 'alert':detail(n,a==='alert');return;
+   case 'type':detail(n);return;
    case 'search':search();return;
    case 'openNav':drawer(true);return;
   case 'closeNav':drawer(false);return;
-  case 'monitor':case 'demo':modal(a);return;
+  case 'monitor':case 'begin':case 'end':case 'demo':case 'submitScan':case 'resetScan':case 'channel':case 'filterHistory':case 'export':case 'clearHistory':case 'confirmClear':case 'record':case 'hide':void act(a,f,n);return;
   case 'dismiss':pop.close();return;
   case 'automatic':changeLanguage(null);return;
   case 'mode':mode=n;break;
@@ -799,6 +1225,7 @@ document.addEventListener('click',ev=>{
   case 'next':if(answers.length>question)question++;break;
   case 'again':answers=[];question=0;break;
  }
+ if(['answer','next','again'].includes(a))put(quizKey,{question,answers});
  render();
  const target=a==='answer'?'next':a==='next'||a==='again'?'answer:0':b.dataset.do;
  const focus=document.querySelector('[data-do="'+target+'"]');
@@ -809,7 +1236,7 @@ window.addEventListener('hashchange',()=>{if(pop.open)pop.close();render();windo
 window.addEventListener('languagechange',()=>{if(!manual)changeLanguage(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-open'))drawer(false)});
 window.addEventListener('resize',()=>{if($('.calendar'))centerDate()});
-render();
+restoreQuiz();render();syncHistory();
 </script>
 </body>
 </html>
