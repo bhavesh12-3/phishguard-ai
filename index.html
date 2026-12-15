@@ -653,13 +653,45 @@ function page(id){
   case 'quiz':return quizPage();
   case 'help':return support();
   case 'settings':return settingsPanel()+'<section class="card stack">'+title('lang',languageLabel)+'<p>'+t('The page follows your browser language until you choose another language. English is the fallback.|भाषा चुनने तक पेज आपके ब्राउज़र की भाषा अपनाता है। दूसरी भाषाओं के लिए अंग्रेज़ी दिखाई जाती है।|भाषा निवडेपर्यंत पृष्ठ ब्राउझरची भाषा वापरते. इतर भाषांसाठी इंग्रजी दिसेल.')+'</p><div class="links">'+languageBar()+btn('automatic','lang','Use browser language|ब्राउज़र की भाषा अपनाएँ|ब्राउझरची भाषा वापरा','outline small')+'</div><p class="mini" role="status">'+t(manual?'Manual selection|चुनी गई भाषा|निवडलेली भाषा':'Browser preference|ब्राउज़र की पसंद|ब्राउझरची निवड')+' · '+names[languages.indexOf(lang)]+'</p></section>'+warning();
-  case 'about':return pane('PhishGuard AI',description)+pane('Privacy|गोपनीयता|गोपनीयता',privacy)+pane('Preferences|पसंद|पसंती','Language, scan interval and quiz progress are saved in this browser.|भाषा, जाँच अंतराल और प्रश्नोत्तरी की प्रगति ब्राउज़र में सहेजे जाते हैं।|भाषा, तपासणी अंतर आणि प्रश्नमंजुषेची प्रगती ब्राउझरमध्ये जतन होते.')+notes(caution)+references();
+  case 'about':return pane('PhishGuard AI',description)+pane('Privacy|गोपनीयता|गोपनीयता',cloud?cloudScope:privacy)+pane('Preferences|पसंद|पसंती','Language, scan interval and quiz progress are saved in this browser.|भाषा, जाँच अंतराल और प्रश्नोत्तरी की प्रगति ब्राउज़र में सहेजे जाते हैं।|भाषा, तपासणी अंतर आणि प्रश्नमंजुषेची प्रगती ब्राउझरमध्ये जतन होते.')+notes(caution)+references();
   default:return overview();
  }
 }
 const pop=$('#popup');
 let popup='';
-const api=document.documentElement.dataset.backend==='local';
+const localAPI=document.documentElement.dataset.backend==='local';
+const hosted=location.origin==='https://bhavesh12-3.github.io'&&location.pathname.startsWith('/phishguard-ai/');
+const cloudOrigin='https://phishguard-api-bhavesh12.rompinghibiscus8.chatgpt.site';
+const sessionKey='phishguard.cloud.session.v1',modeKey='phishguard.cloud.enabled.v1';
+function session(){
+ let key=stored(sessionKey,'');
+ if(!/^[0-9a-f]{64}$/.test(key)){
+  key=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+  if(!put(sessionKey,key))return '';
+ }
+ return key;
+}
+const sessionId=hosted?session():'';
+let cloud=!!sessionId&&stored(modeKey,!stored('phishguard.scans.v1',[]).length)===true;
+let api=localAPI||cloud,loadingVersion=0;
+const cloudLabel='Cloud API|क्लाउड API|क्लाउड API';
+const deviceLabel='On device|इस डिवाइस पर|या डिव्हाइसवर';
+const cloudScan='Scan with cloud API|क्लाउड API से जाँचें|क्लाउड API वर तपासा';
+const cloudScope='Quick scan sends the text you enter to PhishGuard for analysis. Files and screen content stay on this device. Only their summaries go to the cloud.|त्वरित स्कैन में आपका लिखा टेक्स्ट PhishGuard को जाता है। फ़ाइलें और स्क्रीन यहीं रहती हैं। केवल उनका सार क्लाउड में जाता है।|झटपट तपासणीत तुम्ही दिलेला मजकूर PhishGuard कडे जातो. फाइल आणि स्क्रीन या डिव्हाइसवरच राहतात. फक्त त्यांचा सारांश क्लाउडवर जातो.';
+const cloudHelp='Cloud history is separate and shows up to 500 summaries from the last 30 days. Clearing browser data removes your access.|क्लाउड इतिहास अलग है। पिछले ३० दिनों के ५०० तक सार दिखते हैं। ब्राउज़र डेटा मिटाने से पहुँच चली जाती है।|क्लाउड इतिहास वेगळा आहे. गेल्या ३० दिवसांचे ५०० पर्यंत सारांश दिसतात. ब्राउझर डेटा पुसल्यास प्रवेश गमवाल.';
+function switchPanel(){
+ if(!sessionId)return '';
+ return '<div class="tabs">'+[true,false].map(flag=>'<button type="button" class="btn small" data-mode="'+(flag?'cloud':'device')+'" aria-pressed="'+(cloud===flag)+'" '+(working||live||starting?'disabled':'')+'>'+t(flag?cloudLabel:deviceLabel)+'</button>').join('')+'</div>'+(cloud?'<p class="mini">'+t(cloudScope)+'</p>':'')
+}
+document.addEventListener('click',e=>{
+ const target=e.target.closest('[data-mode]');
+ if(!target||!sessionId||working||live||starting)return;
+ const next=target.dataset.mode==='cloud';
+ if(next===cloud)return;
+ cloud=api=next;put(modeKey,cloud);
+ records=[];remember=true;scanned.quick=scanned.extract=null;errors.quick=errors.extract='';$('#notice').hidden=true;
+ render();syncHistory()
+});
 const historyKey='phishguard.scans.v1',settingsKey='phishguard.interval',quizKey='phishguard.quiz.v1';
 function stored(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
@@ -704,30 +736,40 @@ const grade=r=>t(r.score>=75?'High risk|उच्च जोखिम|जास�
 const when=r=>new Date(r.time).toLocaleString(lang+'-IN',{dateStyle:'medium',timeStyle:'short'});
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const privacy='Only scan summaries are saved, up to 500 per browser. Messages, filenames and screenshots are excluded.|ब्राउज़र के लिए केवल 500 जाँचों का सार सहेजा जाता है। संदेश, फ़ाइल नाम और स्क्रीनशॉट शामिल नहीं हैं।|प्रत्येक ब्राउझरसाठी फक्त ५०० तपासण्यांचे सार जतन होते. संदेश, फाइलची नावे आणि स्क्रीनशॉट जतन होत नाहीत.';
-const storeText=()=>t(!remember?'History unavailable|इतिहास उपलब्ध नहीं|इतिहास उपलब्ध नाही':api?'Local API · SQLite|स्थानीय API · SQLite|स्थानिक API · SQLite':'Browser storage|ब्राउज़र स्टोरेज|ब्राउझर संचय');
+const storeText=()=>t(cloud&&remember?'Cloud history|क्लाउड इतिहास|क्लाउड इतिहास':!remember?'History unavailable|इतिहास उपलब्ध नहीं|इतिहास उपलब्ध नाही':api?'Local API · SQLite|स्थानीय API · SQLite|स्थानिक API · SQLite':'Browser storage|ब्राउज़र स्टोरेज|ब्राउझर संचय');
 async function request(route,method='GET',data){
- const res=await fetch('/api/'+route,{method,headers:{'X-PhishGuard':'1','Content-Type':'application/json'},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(10000)});
- if(!res.ok)throw Error(t('Local API unavailable. Check the server and cookies.|स्थानीय API उपलब्ध नहीं। सर्वर और कुकी जाँचें।|स्थानिक API उपलब्ध नाही. सर्व्हर आणि कुकी तपासा.'));
- return res.json()
+
+ const headers=cloud?{'X-PhishGuard-Session':sessionId}:{'X-PhishGuard':'1'};
+ if(data)headers['Content-Type']='application/json';
+ try{
+  const res=await fetch((cloud?cloudOrigin:'')+'/api/'+route,{method,headers,credentials:cloud?'omit':'same-origin',redirect:'error',referrerPolicy:'no-referrer',body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(12000)});
+  if(!res.ok)throw Error();
+  return await res.json()
+ }catch{
+  throw Error(t(cloud?'Cloud API unavailable. Try again or choose On device.|क्लाउड API उपलब्ध नहीं। फिर कोशिश करें या इस डिवाइस पर चुनें।|क्लाउड API उपलब्ध नाही. पुन्हा प्रयत्न करा किंवा या डिव्हाइसवर निवडा.':'Local API unavailable. Check the server and cookies.|स्थानीय API उपलब्ध नहीं। सर्वर और कुकी जाँचें।|स्थानिक API उपलब्ध नाही. सर्व्हर आणि कुकी तपासा.'))
+ }
 }
 function cleanRecords(arr){
  if(!Array.isArray(arr))return [];
  return arr.filter(r=>PhishEngine.valid(r)&&Number.isSafeInteger(r.id)).slice(0,500).map(({id,time,score,reasons,tags,kind,source})=>({id,time,score,reasons,tags,kind,source}))
 }
 async function syncHistory(){
- try{records=cleanRecords(api?await request('history'):stored(historyKey,[]));if(api)remember=true}
- catch{remember=false}
+ const token=++loadingVersion;
+ try{const rows=cleanRecords(api?await request('history'):stored(historyKey,[]));if(token!==loadingVersion)return;records=rows;if(api)remember=true}
+ catch{if(token!==loadingVersion)return;remember=false}
  refreshData()
 }
 async function keep(input){
  let row;
- if(api)row=await request('scan','POST',input);
+ if(cloud&&!PhishEngine.sources.slice(0,6).includes(input.source)){
+  row=await request('summary','POST',PhishEngine.analyze(input))
+ }else if(api)row=await request('scan','POST',input);
  else{
   row={...PhishEngine.analyze(input),id:Date.now()*1000+crypto.getRandomValues(new Uint16Array(1))[0]%1000};
   if(remember)records=cleanRecords(stored(historyKey,records))
  }
  if(!PhishEngine.valid(row))throw Error('Invalid result');
- records=[row,...records.filter(r=>r.id!==row.id)].slice(0,500);
+ loadingVersion++;records=[row,...records.filter(r=>r.id!==row.id)].slice(0,500);
  if(!api)remember=put(historyKey,records);else remember=true;
  refreshData();return row
 }
@@ -749,7 +791,7 @@ let onlyAlerts=false;
 function historyPage(){
  const rows=onlyAlerts?records.filter(risky):records;
  return `<div class="split"><div class="tabs">${[allText,'Alerts only|केवल चेतावनी|केवळ सूचना'].map((s,i)=>'<button class="btn small" data-do="filterHistory:'+i+'" aria-pressed="'+(onlyAlerts===!!i)+'">'+t(s)+'</button>').join('')}</div><div class="links">${records.length?btn('export','save','Export CSV|CSV डाउनलोड|CSV निर्यात','outline small')+btn('clearHistory','trash','Clear history|इतिहास मिटाएँ|इतिहास पुसा','outline small'):''}</div></div>
- <section class="card"><div class="split"><h2>${rows.length} ${t('results|परिणाम|निकाल')}</h2><span class="chip" id="storage">${storeText()}</span></div><div class="rows">${rowsFor(rows)||unfilled()}</div></section>${notes(privacy)}`
+ <section class="card"><div class="split"><h2>${rows.length} ${t('results|परिणाम|निकाल')}</h2><span class="chip" id="storage">${storeText()}</span></div><div class="rows">${rowsFor(rows)||unfilled()}</div></section>${cloud?notes(cloudHelp):""}${notes(privacy)}`
 }
 function exportHistory(){
  const csv=['UTC,Source,Risk score,Category,Other categories,Reasons',...records.filter(r=>!onlyAlerts||risky(r)).map(r=>[new Date(r.time).toISOString(),r.source,r.score,r.kind,r.tags.join(' '),r.reasons.join(' ')].join(','))].join('\r\n');
@@ -912,8 +954,8 @@ const closeText='Clear|साफ़ करें|साफ करा';
 const clearName='Clear history|इतिहास मिटाएँ|इतिहास पुसा';
 const caution='These are risk indicators. A low score cannot rule out a scam. Verify unexpected requests independently.|ये जोखिम के संकेत हैं। कम स्कोर पर भी धोखा हो सकता है। अनुरोध अलग से जाँचें।|हे जोखमीचे संकेत आहेत. कमी गुण असले तरी फसवणूक शक्य आहे. विनंती स्वतंत्रपणे तपासा.';
 const description='The English text model and multilingual rules check for warning signs. Links are never opened.|अंग्रेज़ी मॉडल और बहुभाषी नियम जोखिम के संकेत जाँचते हैं। लिंक नहीं खोले जाते।|इंग्रजी मॉडेल व बहुभाषिक नियम धोक्याची चिन्हे तपासतात. लिंक उघडल्या जात नाहीत.';
-const localText=()=>t(api?'Local server|स्थानीय सर्वर|स्थानिक सर्व्हर':'On device|इस डिवाइस पर|या डिव्हाइसवर');
-const readScope=()=>t(api?'Extracted text is checked by the local API on this computer.|निकाले गए टेक्स्ट की जाँच इस कंप्यूटर की स्थानीय API करती है।|मजकूर याच संगणकाच्या स्थानिक API वर तपासला जातो.':'Analysis stays in this browser.|जाँच इसी ब्राउज़र में होती है।|तपासणी याच ब्राउझरमध्ये होते.');
+const localText=()=>t(cloud?cloudLabel:api?'Local server|स्थानीय सर्वर|स्थानिक सर्व्हर':'On device|इस डिवाइस पर|या डिव्हाइसवर');
+const readScope=()=>t(cloud?cloudScope:api?'Extracted text is checked by the local API on this computer.|निकाले गए टेक्स्ट की जाँच इस कंप्यूटर की स्थानीय API करती है।|मजकूर याच संगणकाच्या स्थानिक API वर तपासला जातो.':'Analysis stays in this browser.|जाँच इसी ब्राउज़र में होती है।|तपासणी याच ब्राउझरमध्ये होते.');
 function report(r){
  const rec=restricted(r)&&!risky(r)?t('Limited scan|सीमित जाँच|मर्यादित तपासणी'):nameOf(r.kind);
  const byTopic={file:'file',apk:'file',bank:'lock',credential:'lock',payment:'pulse',url:'link',qr:'link'}; const advice=r.kind==='arrest'||r.kind==='call'?'Hang up and verify through an official number.|कॉल काटें और आधिकारिक नंबर से पुष्टि करें।|कॉल बंद करा आणि अधिकृत क्रमांकावरून खात्री करा.':prevent.find(([key])=>key===(byTopic[r.kind]||'phone'))[2];
@@ -942,9 +984,9 @@ function scanner(id){
  :`<div class="tabs">${PhishEngine.sources.slice(0,6).map(k=>'<button class="btn small" aria-pressed="'+(k===channel)+'" data-do="channel:'+k+'">'+t(sourceLabels[k])+'</button>').join('')}</div>
  <label for="message">${t(textLabel)}</label><textarea id="message" ${working?'disabled':''} rows="7" maxlength="60000" autocomplete="off" spellcheck="false" placeholder="${t('Remove real passwords and one-time codes first.|असली पासवर्ड और OTP पहले हटा दें।|खरे पासवर्ड व OTP आधी काढून टाका.')}">${esc(draft.quick)}</textarea>`;
  return `<div class="practice"><section class="card stack"><div class="split">${title(files?'extract':'scan',files?scanFileText:"Scan text or a link|टेक्स्ट या लिंक जाँचें|मजकूर किंवा लिंक तपासा")}<span id="storage" class="chip">${storeText()}</span></div>
- ${field}<div class="links"><button class="btn" data-do="submitScan" ${working?'disabled':''}>${icon('scan')}${t(working?'Analyzing…|जाँच जारी है…|तपासत आहे…':files?scanFileText:scanText)}</button>${btn('resetScan','trash',closeText,'small outline')}</div>
+ ${switchPanel()}${field}<div class="links"><button class="btn" data-do="submitScan" ${working?'disabled':''}>${icon('scan')}${t(working?'Analyzing…|जाँच जारी है…|तपासत आहे…':files?scanFileText:cloud?cloudScan:scanText)}</button>${btn('resetScan','trash',closeText,'small outline')}</div>
  ${errors[id]?'<p class="failure" role="alert">'+esc(errors[id])+'</p>':''}
- <p class="mini">${readScope()} ${t(privacy)}</p></section><div class="stack">
+ <p class="mini">${cloud?t(cloudHelp):readScope()} ${t(privacy)}</p></section><div class="stack">
  ${working===id?'<div class="card row"><span class="spinner"></span>'+t('Checking for warning signs…|खतरे के संकेत जाँच रहे हैं…|धोक्याची चिन्हे तपासत आहे…')+'</div>':last?report(last):'<section class="card stack">'+title('shield','Scan results|जाँच के नतीजे|तपासणीचा निकाल')+'<p>'+t(description)+'</p><p>'+t(caution)+'</p><div class="links">'+btn('demo','play',demoName,'small outline')+link('learn','book',null,'small outline')+'</div></section>'}
  ${files&&draft.extract?'<details class="card"><summary>'+icon('file')+t('Extracted text|निकाला गया टेक्स्ट|काढलेला मजकूर')+icon('plus')+'</summary><pre>'+esc(draft.extract)+'</pre></details>':''}</div></div>`
 }
@@ -979,7 +1021,7 @@ function frequency(){
  return '<label class="row">'+t('Scan interval in seconds|जाँच अंतराल सेकंड में|तपासणी अंतर सेकंदांत')+'<select id="frequency">'+[3,5,10,30].map(v=>'<option '+(v===seconds?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
 }
 function settingsPanel(){
- return '<section class="card stack">'+title('display',monitorText)+frequency()+'<div class="links">'+btn('monitor','display',monitorText,'outline small')+'<span class="chip">'+storeText()+'</span></div><p>'+readScope()+' '+t(privacy)+'</p></section>'
+ return '<section class="card stack">'+title('display',monitorText)+switchPanel()+frequency()+'<div class="links">'+btn('monitor','display',monitorText,'outline small')+'<span class="chip">'+storeText()+'</span></div><p>'+(cloud?t(cloudHelp):readScope())+' '+t(privacy)+'</p></section>'
 }
 function demo(){
  const result=PhishEngine.analyze({source:'sms',text:'Urgent! Your bank account will be blocked. Reply with your OTP now.'});
@@ -1001,7 +1043,7 @@ async function act(a,f,n){
   case 'confirmClear':
    try{
     if(api)await request('history','DELETE');else localStorage.removeItem(historyKey);$('#notice').hidden=true;
-    records=[];scanned.quick=scanned.extract=null;pop.close();render()
+    loadingVersion++;records=[];remember=true;scanned.quick=scanned.extract=null;pop.close();render()
    }catch{openPanel(t(clearName),'<p>'+t('Could not delete. Try again.|मिटा नहीं सके। फिर प्रयास करें।|पुसता आले नाही. पुन्हा प्रयत्न करा.')+'</p>')}
    break;
   case 'monitor':monitorDialog();break;
