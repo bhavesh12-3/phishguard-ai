@@ -366,7 +366,14 @@ textarea:focus-visible,select:focus-visible{outline:2px solid var(--purple)}
 select{width:auto;padding:7px 12px}
 .drop{display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;min-width:0;cursor:pointer;gap:12px;padding:26px 14px;background:linear-gradient(145deg,#22192b,#16101c);border:1px dashed #9469ba;border-radius:18px}
 .drop>*{min-width:0;max-width:100%}.drop .i{width:35px;height:35px;color:var(--purple)}.drop small,.result small{color:#c4b7ce}
-.drop:hover{border-color:var(--pale)}input::file-selector-button{cursor:pointer;border-radius:7px;border:0;background:#d9b8ff;color:#251436;padding:6px 10px;font:inherit;margin-right:9px}
+.drop{position:relative}
+.drop:hover,.drop:focus-within{border-color:var(--pale)}
+.drop:focus-within{outline:2px solid var(--purple);outline-offset:3px}
+.drop>#inputFile{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.drop>#inputFile:disabled{cursor:wait}
+.drop .btn{pointer-events:none}
+.drop b{white-space:normal;overflow-wrap:anywhere}
+.btn[data-do="submitScan"]:disabled:not([aria-busy="true"]){cursor:not-allowed}
 .failure,.result li::marker{color:var(--gold)}
 .result ul{margin:0;padding-left:18px;color:#e4dfea;font-size:.95rem}.result li+li{margin-top:7px}
 .result .split{flex-wrap:wrap}.result h2{font-size:1.2rem}
@@ -914,9 +921,13 @@ function archive(bytes,apk,flags){
  if(doc)return new TextDecoder().decode(doc).replace(/<[^>]{0,3000}>/g,' ').replace(/&amp;/g,'&');
  return ''
 }
+function fileProblem(f){
+ if(!f?.size)return t('This file is empty. Choose another file.|यह फ़ाइल खाली है। दूसरी फ़ाइल चुनें।|ही फाइल रिकामी आहे. दुसरी फाइल निवडा.');
+ if(f.size>10*1024*1024)return t('Maximum file size is 10 MB.|अधिकतम आकार 10 MB है।|कमाल आकार 10 MB आहे.');
+ return '';
+}
 async function fileInput(file){
- if(!file||!file.size)throw Error(t('Choose a nonempty file.|फ़ाइल चुनें।|फाइल निवडा.'));
- if(file.size>10*1024*1024)throw Error(t('Maximum file size is 10 MB.|अधिकतम आकार 10 MB है।|कमाल आकार 10 MB आहे.'));
+ const problem=fileProblem(file);if(problem)throw Error(problem);
  const name=file.name.toLowerCase(),bytes=new Uint8Array(await file.arrayBuffer()),header=Array.from(bytes.slice(0,8),b=>b.toString(16).padStart(2,'0')).join('');
  const flags=new Set();let source='file',text='',qr=false;
  const isImage=/^(89504e47|ffd8ff|47494638|424d)/.test(header)||(header.startsWith('52494646')&&new TextDecoder().decode(bytes.slice(8,12))==='WEBP');
@@ -978,20 +989,25 @@ const textLabel='Paste a message, link or transcript|संदेश, लिं�
 const scanFileText='Extract & scan|निकालें और जाँचें|मजकूर काढा आणि तपासा';
 function scanner(id){
  const files=id==='extract',last=scanned[id];
- const field=files?`<label class="drop" for="inputFile">${icon('extract')}<b>${esc(file?.name||t('Choose a file or drop it here|फ़ाइल चुनें या यहाँ छोड़ें|फाइल निवडा किंवा येथे सोडा'))}</b>
- <small>PNG · JPG · WEBP · PDF · TXT · EML · DOCX · ZIP · APK · 10 MB</small><input id="inputFile" type="file"></label>
+ const pickText=t(file?'Change file|फ़ाइल बदलें|फाइल बदला':'Choose file|फ़ाइल चुनें|फाइल निवडा');
+ const field=files?`<label class="drop" for="inputFile">${icon('extract')}
+ <b id="fileName" dir="auto">${esc(file?.name||t('Choose a file or drop it here|फ़ाइल चुनें या यहाँ छोड़ें|फाइल निवडा किंवा येथे सोडा'))}</b>
+ ${file?'<small>'+t('File selected|फ़ाइल चुनी गई|फाइल निवडली')+' · '+(file.size<1024?file.size+' B':file.size<1048576?(file.size/1024).toFixed(1)+' KB':(file.size/1048576).toFixed(2)+' MB')+'</small>':''}
+ <small>PNG · JPG · WEBP · PDF · TXT · EML · DOCX · ZIP · APK · 10 MB</small>
+ <span class="btn small" aria-hidden="true">${pickText}</span>
+ <input id="inputFile" type="file" aria-label="${pickText}" aria-describedby="fileName" ${working?'disabled':''}></label>
  <p class="mini">${t('Reads text, links and QR codes. PDFs up to 8 pages. Archive, APK and program checks are limited to selected indicators. This is not an antivirus scan.|टेक्स्ट, लिंक और QR कोड पढ़ता है। PDF के 8 पेज तक। ZIP, APK और प्रोग्राम की सीमित जाँच। यह एंटीवायरस नहीं है।|मजकूर, लिंक व QR कोड वाचतो. PDF ची ८ पाने. ZIP, APK व प्रोग्रामची मर्यादित तपासणी. हे अँटिव्हायरस नाही.')}</p>`
  :`<div class="tabs">${PhishEngine.sources.slice(0,6).map(k=>'<button class="btn small" aria-pressed="'+(k===channel)+'" data-do="channel:'+k+'">'+t(sourceLabels[k])+'</button>').join('')}</div>
  <label for="message">${t(textLabel)}</label><textarea id="message" ${working?'disabled':''} rows="7" maxlength="60000" autocomplete="off" spellcheck="false" placeholder="${t('Remove real passwords and one-time codes first.|असली पासवर्ड और OTP पहले हटा दें।|खरे पासवर्ड व OTP आधी काढून टाका.')}">${esc(draft.quick)}</textarea>`;
  return `<div class="practice"><section class="card stack"><div class="split">${title(files?'extract':'scan',files?scanFileText:"Scan text or a link|टेक्स्ट या लिंक जाँचें|मजकूर किंवा लिंक तपासा")}<span id="storage" class="chip">${storeText()}</span></div>
- ${switchPanel()}${field}<div class="links"><button class="btn" data-do="submitScan" ${working?'disabled':''}>${icon('scan')}${t(working?'Analyzing…|जाँच जारी है…|तपासत आहे…':files?scanFileText:cloud?cloudScan:scanText)}</button>${btn('resetScan','trash',closeText,'small outline')}</div>
+ ${switchPanel()}${field}<div class="links"><button class="btn" data-do="submitScan" aria-busy="${!!working}" ${working||(files&&!file)?'disabled':''}>${icon('scan')}${t(working?'Analyzing…|जाँच जारी है…|तपासत आहे…':files?scanFileText:cloud?cloudScan:scanText)}</button>${btn('resetScan','trash',closeText,'small outline')}</div>
  ${errors[id]?'<p class="failure" role="alert">'+esc(errors[id])+'</p>':''}
  <p class="mini">${cloud?t(cloudHelp):readScope()} ${t(privacy)}</p></section><div class="stack">
  ${working===id?'<div class="card row"><span class="spinner"></span>'+t('Checking for warning signs…|खतरे के संकेत जाँच रहे हैं…|धोक्याची चिन्हे तपासत आहे…')+'</div>':last?report(last):'<section class="card stack">'+title('shield','Scan results|जाँच के नतीजे|तपासणीचा निकाल')+'<p>'+t(description)+'</p><p>'+t(caution)+'</p><div class="links">'+btn('demo','play',demoName,'small outline')+link('learn','book',null,'small outline')+'</div></section>'}
  ${files&&draft.extract?'<details class="card"><summary>'+icon('file')+t('Extracted text|निकाला गया टेक्स्ट|काढलेला मजकूर')+icon('plus')+'</summary><pre>'+esc(draft.extract)+'</pre></details>':''}</div></div>`
 }
 async function submitScan(){
- if(working)return;
+ if(working||(route()==='extract'&&!file))return;
  const id=route(),item=file;working=id;errors[id]='';scanned[id]=null;if(id==='extract')draft.extract='';render();
  try{
   if(id==='quick'&&!draft.quick.trim())throw Error(t(textLabel));
@@ -1005,7 +1021,9 @@ async function submitScan(){
 }
 function choose(f){
  if(working||!f)return;
- file=f;scanned.extract=null;errors.extract=draft.extract='';render()
+ errors.extract=fileProblem(f);
+ file=errors.extract?null:f;scanned.extract=null;draft.extract='';render();
+ $('#inputFile')?.focus({preventScroll:true})
 }
 document.addEventListener('input',e=>{
  if(e.target.id==='message'){draft.quick=e.target.value;if(scanned.quick){scanned.quick=null;const sel=e.target.selectionStart;render();$('#message').focus();$('#message').setSelectionRange(sel,sel)}errors.quick='';$('.failure')?.remove()}
@@ -1151,6 +1169,11 @@ function render(){
  sidebar(id);
  const back='<a class="more" href="#overview">'+icon('back')+label('overview')+'</a>';
  $('#main').innerHTML=dash?overview():'<div class="sub stack"><div class="split heading"><h1 tabindex="-1">'+label(id)+'</h1>'+back+'</div>'+page(id)+'</div>';
+ // Rendering replaces the input. Restore the same File used by the scanner, including drops and pastes.
+ if(id==='extract'&&file){
+  try{const selection=new DataTransfer();selection.items.add(file);$('#inputFile').files=selection.files}
+  catch{/* Older browsers still scan the File held in memory. */}
+ }
  if(dash||id==='analytics')centerDate();
  liveInfo();
 }
